@@ -12,6 +12,14 @@ const ampSchema = new mongoose.Schema(
         approvedAt: { type: Date },
         approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "UCI" },
         reopenCount: { type: Number, default: 0, min: 0 },
+        sectionReviews: [{
+            section: { type: Number, required: true, min: 1, max: 13 },
+            decision: { type: String, enum: ["correct", "needsCorrection"], required: true },
+            comment: { type: String, trim: true, maxlength: 500 },
+            reviewer: { type: mongoose.Schema.Types.ObjectId, ref: "UCI", required: true },
+            submittedAt: { type: Date, required: true },
+            at: { type: Date, required: true }
+        }],
         reviewHistory: [{
             action: { type: String, enum: ["Reopened", "Approved"], required: true },
             reason: { type: String, trim: true, maxlength: 500 },

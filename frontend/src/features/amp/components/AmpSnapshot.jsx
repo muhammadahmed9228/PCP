@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-const AmpSnapshot = ({ data }) => {
+const AmpSnapshot = ({ data, renderReview }) => {
   const { t } = useTranslation();
   if (!data) return null;
 
@@ -18,6 +18,7 @@ const AmpSnapshot = ({ data }) => {
             <li><strong>{t("areaNumber")}:</strong> {data.areaNo || t("notAvailableShort")}</li>
             <li><strong>{t("areaName")}:</strong> {data.areaName || t("notAvailableShort")}</li>
           </ul>
+          {renderReview?.(1)}
         </div>
 
         {/* Section 2: Administrative Geography */}
@@ -34,6 +35,7 @@ const AmpSnapshot = ({ data }) => {
               <strong>{t("uci")}:</strong> {data.uciName || t("notAvailableShort")} ({data.uciNo || t("notAvailableShort")})
             </li>
           </ul>
+          {renderReview?.(2)}
         </div>
 
         {/* Section 3: AIC Snapshot Info */}
@@ -47,6 +49,7 @@ const AmpSnapshot = ({ data }) => {
             <li><strong>{t("gender")}:</strong> {data.aicGender ? t(data.aicGender.toLowerCase()) : t("notAvailableShort")}</li>
             <li><strong>{t("governmentEmployee")}:</strong> {data.isGovtEmployee ? t("yes") : t("no")}</li>
           </ul>
+          {renderReview?.(3)}
         </div>
       </div>
     </div>

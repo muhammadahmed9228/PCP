@@ -21,6 +21,10 @@ export const ampService = {
     const response = await api.get(`/amp/reviews/area/${areaId}`);
     return response.data;
   },
+  reviewSection: async (areaId, data) => {
+    const response = await api.patch(`/amp/reviews/area/${areaId}/section`, data);
+    return response.data;
+  },
   approveAMP: async (areaId) => {
     const response = await api.patch(`/amp/reviews/area/${areaId}/approve`);
     return response.data;

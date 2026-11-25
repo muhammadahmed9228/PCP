@@ -33,16 +33,6 @@ const schoolMadrasaSchema = new mongoose.Schema({
     vaccinated: { type: Number, default: 0 } // S
 }, { _id: false });
 
-// const unvaccChildSchema = new mongoose.Schema({
-//     houseNo: { type: String, required: true },
-//     childName: { type: String, required: true },
-//     age: { type: String, required: true },
-//     fatherName: { type: String, required: true },
-//     reason: { type: String, required: true },
-//     dateOfReturn: { type: Date },
-//     nextVaccinationDate: { type: Date }
-// }, { _id: false });
-
 const unvaccChildSchema = new mongoose.Schema({
     houseNo: { type: String, required: true },
     childName: { type: String, required: true },

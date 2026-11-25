@@ -109,10 +109,10 @@ const OmpPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <h2 className="text-2xl font-bold text-gray-800">{t("operationalMicroPlanTitle")}</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap lg:w-auto lg:items-center">
           {context?.areaName && (
             <span className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded">
               {t("area")}: <strong className="text-gray-800">{context.areaName} ({context.areaNo})</strong>
@@ -123,7 +123,7 @@ const OmpPage = () => {
       </div>
       
       {/* Selection Header */}
-      <div className="bg-white p-4 rounded-lg shadow border grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 rounded-lg border bg-white p-3 shadow sm:p-4 lg:grid-cols-3">
         <div>
           <label className="block text-sm font-medium text-gray-700">{t("selectMobileTeam")}</label>
           <select 
@@ -170,28 +170,26 @@ const OmpPage = () => {
         </div>
       </div>
 
-      <OmpTeamTotals key={`${selectedTeamId}-${context?.campaign?._id || ''}`} teamId={selectedTeamId} campaignId={context?.campaign?._id} refreshKey={totalsRevision} />
-
       {!selectedTeamId || !selectedDay ? (
         <div className="bg-white p-8 text-center rounded-lg shadow border">
           <p className="text-gray-500">{t("selectMobileTeamDayHint")}</p>
         </div>
       ) : (
-        <div className="bg-white shadow rounded-lg flex flex-col">
-          <div className={`px-6 py-3 border-b flex justify-between items-center ${isFinalized ? "bg-red-50 text-red-800" : "bg-blue-50 text-blue-800"}`}>
+        <div className="flex min-w-0 flex-col rounded-lg bg-white shadow">
+          <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 ${isFinalized ? "bg-red-50 text-red-800" : "bg-blue-50 text-blue-800"}`}>
             <span className="font-semibold">{t("status")}: {ompData?.status ? t(`ampStatus${ompData.status}`, { defaultValue: ompData.status }) : t("noDraftYet")}</span>
             {isFinalized && <span className="text-sm font-medium">{t("lockedReadOnly")}</span>}
           </div>
 
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(handleSaveDraft)} className="flex flex-col flex-1">
-              <div className="flex border-b overflow-x-auto bg-gray-50">
+              <div className="flex min-w-0 overflow-x-auto border-b bg-gray-50">
                 {tabs.map((tab, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setActiveTab(idx)}
-                    className={`px-6 py-3 font-medium text-sm whitespace-nowrap ${
+                    className={`shrink-0 whitespace-nowrap px-4 py-3 text-sm font-medium sm:px-6 ${
                       activeTab === idx ? "border-b-2 border-blue-600 text-blue-700 bg-white" : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
@@ -200,13 +198,13 @@ const OmpPage = () => {
                 ))}
               </div>
 
-              <div className="p-6">
+              <div className="min-w-0 p-3 sm:p-6">
                 <fieldset disabled={isFinalized}>
                   {tabs[activeTab].component}
                 </fieldset>
               </div>
 
-              <div className="p-6 bg-gray-50 border-t flex justify-end gap-4">
+              <div className="flex flex-col justify-end gap-2 border-t bg-gray-50 p-3 sm:flex-row sm:gap-4 sm:p-6">
                 <button
                   type="submit"
                   disabled={isFinalized || loading || !selectedRouteId}
@@ -228,6 +226,7 @@ const OmpPage = () => {
           </FormProvider>
         </div>
       )}
+      <OmpTeamTotals key={`${selectedTeamId}-${context?.campaign?._id || ''}`} teamId={selectedTeamId} campaignId={context?.campaign?._id} refreshKey={totalsRevision} />
     </div>
   );
 };

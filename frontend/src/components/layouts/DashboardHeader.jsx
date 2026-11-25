@@ -5,12 +5,13 @@ import LangToggle from "../../i18n/LangToggle";
 import { useTranslation } from "react-i18next";
 import ProfileAvatar from "../shared/ProfileAvatar";
 
-const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true }) => {
+const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true, mobileCollapsible = false, hideLogoutOnMobile = false }) => {
   const { user } = useSelector((state) => state.auth);
   const context = useSelector((state) => state.context);
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const [mobileDetailsExpanded, setMobileDetailsExpanded] = useState(false);
   const accentStyles = {
     teal: {
       header: "bg-[#008C95] text-white",
@@ -66,7 +67,8 @@ const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true 
             {user?.role !== "FieldTeam" && <ProfileAvatar image={user?.profileImage} name={roleName} className="h-11 w-11" />}
             <p className="text-xl font-bold leading-tight">{roleName}</p>
           </div>
-          <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {mobileCollapsible && <button type="button" onClick={() => setMobileDetailsExpanded(value => !value)} className="text-left text-xs font-semibold text-white/80 md:hidden">{mobileDetailsExpanded ? "Hide details" : "Show details"}</button>}
+          <dl className={`${mobileCollapsible && !mobileDetailsExpanded ? "hidden md:flex" : "flex"} flex-wrap gap-x-4 gap-y-2 text-sm`}>
             {headerFields.map(([label, value]) => (
               <div key={label} className={`flex flex-wrap gap-1 rounded-md px-2 py-1 ${accentStyles.detail}`}>
                 <dt className="font-semibold">{label}:</dt>
@@ -79,7 +81,7 @@ const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true 
           <button type="button" onClick={() => navigate(profilePath)} className={`rounded-lg border ${accentStyles.border} px-3 py-1.5 text-xs font-semibold hover:bg-white/15`}>{t("profile")}</button>
           <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls="dashboard-snapshot" className={`rounded-lg border ${accentStyles.border} px-3 py-1.5 text-xs font-semibold hover:bg-white/15`}>{expanded ? t("hideSnapshot") : t("viewSnapshot")}</button>
           {showLanguageToggle && <LangToggle />}
-          <button type="button" onClick={onLogout} className={`${accentStyles.logout} rounded-lg border ${accentStyles.border} px-3 py-1.5 text-sm font-semibold`}>{t("logout")}</button>
+          <button type="button" onClick={onLogout} className={`${hideLogoutOnMobile ? "hidden md:inline-flex" : ""} ${accentStyles.logout} rounded-lg border ${accentStyles.border} px-3 py-1.5 text-sm font-semibold`}>{t("logout")}</button>
         </div>
       </div>
       {expanded && <div id="dashboard-snapshot" className={`border-t ${accentStyles.border} bg-black/10 px-4 py-4 md:px-6`}>

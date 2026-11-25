@@ -14,8 +14,7 @@ const AmpPage = () => {
   const { data: ampData, loading } = useSelector((state) => state.amp);
   const context = useSelector((state) => state.context);
   
-  const [customAreaId, setCustomAreaId] = useState("");
-  const activeAreaId = customAreaId || context.areaId || "";
+  const activeAreaId = context.areaId || "";
   const [activeTab, setActiveTab] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,8 +71,8 @@ const AmpPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-800">{t("areaMicroPlanTitle")}</h2>
           {context.areaName && (
@@ -82,14 +81,7 @@ const AmpPage = () => {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            placeholder={t("assignedAreaIdPlaceholder")}
-            value={activeAreaId}
-            onChange={(e) => setCustomAreaId(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md w-72 shadow-sm text-sm"
-          />
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:w-auto lg:items-center">
           <ExportExcelButton collectionName="amp" campaignId={typeof ampData?.campaign === 'object' ? ampData.campaign?._id : ampData?.campaign} ampId={ampData?._id} disabled={!ampData?._id || loading || String(ampData?.area?._id || ampData?.area || '') !== activeAreaId} />
           <button type="button" disabled={activeAreaId.length !== 24 || submitting} onClick={() => dispatch(fetchAmp(activeAreaId))} className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">{t("ampRefresh")}</button>
         </div>
@@ -102,7 +94,7 @@ const AmpPage = () => {
       ) : (
         <div className="bg-white shadow rounded-lg flex flex-col">
           
-          <div className={`px-6 py-3 border-b flex justify-between items-center ${ampData?.status === "Approved" ? "bg-green-50 text-green-800" : isFinalized ? "bg-blue-50 text-blue-800" : ampData?.status === "Reopened" ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 ${ampData?.status === "Approved" ? "bg-green-50 text-green-800" : isFinalized ? "bg-blue-50 text-blue-800" : ampData?.status === "Reopened" ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>
             <span className="font-semibold">
               {t("status")}: {ampData?.status ? t(`ampStatus${ampData.status}`) : t("noDraftYet")}
             </span>
@@ -116,6 +108,14 @@ const AmpPage = () => {
               <p className="mt-1">{t("ampReopenCount")}: {ampData.reopenCount || 0}</p>
             </div>
           )}
+          {ampData?.status === "Reopened" && ampData.sectionReviews?.length > 0 && <div className="border-b bg-amber-50 px-6 py-4 text-sm">
+            <h4 className="font-semibold">{t("ampSectionReviews")}</h4>
+            {Array.from({ length: 13 }, (_, index) => index + 1).map(section => {
+              const lastSubmission = ampData.sectionReviews.at(-1)?.submittedAt;
+              const review = [...ampData.sectionReviews].reverse().find(item => item.section === section && item.submittedAt === lastSubmission);
+              return review && <p key={section} className="mt-2 whitespace-pre-wrap"><strong>{t("ampSectionReviewLabel", { section })}:</strong> {t(review.decision === "correct" ? "ampSectionCorrect" : "ampSectionCorrection")}{review.comment && ` — ${review.comment}`}</p>;
+            })}
+          </div>}
 
           {ampData?.status === "Approved" && (
             <p className="border-b border-green-200 bg-green-50 px-6 py-3 text-sm font-semibold text-green-900" role="status">{t("ampApprovedNotice")}</p>
@@ -136,13 +136,13 @@ const AmpPage = () => {
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(handleSaveDraft)} className="flex flex-col flex-1">
               
-              <div className="flex border-b overflow-x-auto bg-gray-50">
+              <div className="flex min-w-0 overflow-x-auto border-b bg-gray-50">
                 {tabs.map((tab, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setActiveTab(idx)}
-                    className={`px-6 py-3 font-medium text-sm whitespace-nowrap ${
+                    className={`shrink-0 whitespace-nowrap px-4 py-3 text-sm font-medium sm:px-6 ${
                       activeTab === idx ? "border-b-2 border-green-600 text-green-700 bg-white" : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
@@ -151,17 +151,17 @@ const AmpPage = () => {
                 ))}
               </div>
 
-              <div className="p-6">
+              <div className="min-w-0 p-3 sm:p-6">
                 <fieldset disabled={isFinalized}>
                   {tabs[activeTab].component}
                 </fieldset>
               </div>
 
-              <div className="p-6 bg-gray-50 border-t flex justify-end gap-4">
+              <div className="flex flex-col justify-end gap-2 border-t bg-gray-50 p-3 sm:flex-row sm:gap-4 sm:p-6">
                 <button
                   type="submit"
                   disabled={isFinalized || loading || submitting}
-                  className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
+                    className="w-full rounded bg-green-600 px-6 py-2 text-white hover:bg-green-700 disabled:opacity-50 sm:w-auto"
                 >
                   {loading ? t("saving") : t("saveDraft")}
                 </button>
@@ -169,7 +169,7 @@ const AmpPage = () => {
                   type="button"
                   onClick={methods.handleSubmit(handleFinalize)}
                   disabled={isFinalized || submitting || !ampData?._id}
-                  className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
                 >
                   {t("finalizeLock")}
                 </button>

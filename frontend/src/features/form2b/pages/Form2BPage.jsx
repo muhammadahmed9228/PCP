@@ -9,6 +9,7 @@ import Form2BMobile from "../components/Form2BMobile";
 import Form2BFixedTransit from "../components/Form2BFixedTransit";
 import Form2BInventory from "../components/Form2BInventory";
 import { useTranslation } from "react-i18next";
+import ExportExcelButton from "../../../components/shared/ExportExcelButton";
 import "../../../i18n/i18n";
 
 const Form2BPage = () => {
@@ -75,6 +76,8 @@ const Form2BPage = () => {
         <h2 className="text-2xl font-bold text-gray-800">
           {t("form2bTitle")}
         </h2>
+        <div className="flex flex-wrap items-center gap-2">
+        <ExportExcelButton collectionName="form2b" campaignId={selectedCampaignId} campaignDay={selectedDay} disabled={!selectedCampaignId || !selectedDay} notFoundMessage={t('f2bExportNotFound', { day: selectedDay })} />
         {selectedCampaignId && selectedDay && !isFinalized && canEdit && (
           <button
             onClick={handleRefresh}
@@ -83,6 +86,7 @@ const Form2BPage = () => {
             {t("resyncAicReports")}
           </button>
         )}
+        </div>
       </div>
 
       {/* Campaign & Day Selection Bar */}

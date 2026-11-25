@@ -55,22 +55,26 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-8">
-          UCI Registration
-        </h2>
+    <div className="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+        <div className="bg-slate-900 px-6 py-8 text-white sm:px-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">Polio Campaign Monitoring</p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">UCI Registration</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Create account and enter union council details to get started.</p>
+        </div>
+        <div className="p-6 sm:p-10">
         
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10">
             {/* Personal Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-700 border-b pb-2">Personal Information</h3>
+              <h3 className="border-b border-slate-200 pb-3 text-lg font-semibold text-slate-900">Personal Information</h3>
               
               <div>
                 <label className="block text-sm font-medium text-gray-700">UCI Number</label>
                 <input
                   type="text"
+                  placeholder="e.g. 01"
                   {...register("uciNo")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -81,6 +85,8 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">UCI Name</label>
                 <input
                   type="text"
+                  placeholder="Enter your full name"
+                  autoComplete="name"
                   {...register("uciName")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -91,6 +97,8 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">CNIC (Username)</label>
                 <input
                   type="text"
+                  placeholder="Enter your CNIC number"
+                  autoComplete="username"
                   {...register("username")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -101,6 +109,8 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">Password</label>
                 <input
                   type="password"
+                  placeholder="At least 6 characters"
+                  autoComplete="new-password"
                   {...register("password")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -111,6 +121,8 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">Phone Number</label>
                 <input
                   type="text"
+                  placeholder="e.g. 03001234567"
+                  autoComplete="tel"
                   {...register("phoneNumber")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -124,7 +136,7 @@ const RegisterPage = () => {
                     {...register("gender")}
                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   >
-                    <option value="">Select</option>
+                    <option value="">Select gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select>
@@ -136,7 +148,7 @@ const RegisterPage = () => {
                     {...register("isGovtEmployee")}
                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                   >
-                    <option value="">Select</option>
+                    <option value="">Select employment status</option>
                     <option value="true">Yes</option>
                     <option value="false">No</option>
                   </select>
@@ -153,12 +165,13 @@ const RegisterPage = () => {
 
             {/* Union Council Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-700 border-b pb-2">Union Council Details</h3>
+              <h3 className="border-b border-slate-200 pb-3 text-lg font-semibold text-slate-900">Union Council Details</h3>
               
               <div>
                 <label className="block text-sm font-medium text-gray-700">UC Number</label>
                 <input
                   type="text"
+                  placeholder="e.g. 01"
                   {...register("ucNumber")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -169,6 +182,7 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">UC Name</label>
                 <input
                   type="text"
+                  placeholder="Enter union council name"
                   {...register("ucName")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -179,6 +193,7 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">Town/Tehsil</label>
                 <input
                   type="text"
+                  placeholder="Enter town or tehsil"
                   {...register("townTehsil")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -189,6 +204,7 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">District</label>
                 <input
                   type="text"
+                  placeholder="Enter district"
                   {...register("district")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -199,6 +215,7 @@ const RegisterPage = () => {
                 <label className="block text-sm font-medium text-gray-700">Province</label>
                 <input
                   type="text"
+                  placeholder="Enter province"
                   {...register("province")}
                   className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 />
@@ -207,22 +224,23 @@ const RegisterPage = () => {
             </div>
           </div>
 
-          <div className="pt-4">
+          <div className="border-t border-slate-200 pt-6">
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className="flex w-full justify-center rounded-lg bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50 sm:w-auto sm:min-w-48"
             >
               {loading ? "Registering..." : "Register"}
             </button>
           </div>
         </form>
         
-        <div className="mt-6 text-center text-sm text-gray-600">
+        <div className="mt-6 text-sm text-gray-600">
           Already have an account?{" "}
           <Link to="/login" className="text-blue-600 hover:text-blue-500">
             Sign in
           </Link>
+        </div>
         </div>
       </div>
     </div>

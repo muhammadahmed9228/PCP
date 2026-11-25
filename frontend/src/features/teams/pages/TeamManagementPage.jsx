@@ -5,11 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerNewTeam, updateTeam, deleteTeam } from "../store/teamSlice";
 import { teamService } from "../services/team.service";
 import { useServerList } from "../../../components/shared/useServerList";
-import ServerListControls from "../../../components/shared/ServerListControls";
+import ServerListControls, { ServerListPagination } from "../../../components/shared/ServerListControls";
 import { registerTeamSchema, editTeamSchema } from "../validations/team.schema";
 import Modal from "../../../components/shared/Modal";
 import { useTranslation } from "react-i18next";
 import "../../../i18n/i18n";
+import ActionIcon from "../../../components/shared/ActionIcon";
 
 const TeamManagementPage = () => {
   const dispatch = useDispatch();
@@ -69,15 +70,15 @@ const TeamManagementPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-800">{t("manageFieldTeams")}</h2>
-        <button onClick={openCreate} className="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">{t("manageFieldTeams")}</h2>
+        <button onClick={openCreate} className="w-full rounded bg-green-600 px-4 py-2.5 text-sm text-white shadow hover:bg-green-700 sm:w-auto sm:text-base">
           + {t("registerNewTeam")}
         </button>
       </div>
 
-      <ServerListControls query={query} setQuery={setQuery} total={total} loading={loading} label="teams"
+      <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="teams"
         filters={[
           { key: "teamType", label: t("teamType"), options: [{ value: "all", label: t("teamAllTypes") }, ...["Mobile", "Fixed", "Transit"].map(value => ({ value, label: t(`teamType${value}`) }))] },
           { key: "leaderRoleType", label: t("teamLeaderRole"), options: [{ value: "all", label: t("teamAllRoles") }, { value: "LHW", label: "LHW" }, { value: "Volunteer", label: t("teamVolunteer") }] },
@@ -90,33 +91,36 @@ const TeamManagementPage = () => {
       {loading ? (
         <p>{t("loadingTeams")}</p>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {["Mobile", "Fixed", "Transit"].map((type) => (
-          <div key={type} className="bg-white shadow rounded-lg overflow-hidden border">
-          <div className={`px-4 py-3 font-semibold ${type === "Mobile" ? "bg-blue-50 text-blue-800" : type === "Fixed" ? "bg-purple-50 text-purple-800" : "bg-pink-50 text-pink-800"}`}>{t(`teamType${type}`)} {t("teams")} <span className="text-xs font-normal">({t("teamMatching", { count: typeCounts[type] })})</span></div>
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <div key={type} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+          <div className={`flex items-center justify-between gap-3 border-b px-4 py-4 font-semibold ${type === "Mobile" ? "bg-blue-50/80 text-blue-900" : type === "Fixed" ? "bg-purple-50/80 text-purple-900" : "bg-pink-50/80 text-pink-900"}`}><span className="text-base tracking-tight">{t(`teamType${type}`)} {t("teams")}</span><span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium shadow-sm">{t("teamMatching", { count: typeCounts[type] })}</span></div>
+          <div className="overflow-x-auto">
+          <table className="min-w-[430px] w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50/80">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t("teamNo")}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t("leader")}</th>
-                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t("actions")}</th>
+                <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("teamNo")}</th>
+                <th className="min-w-[150px] px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("leader")}</th>
+                <th className="min-w-[150px] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("actions")}</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="divide-y divide-slate-100 bg-white">
               {teams.filter((team) => team.teamType === type).map((team) => (
-                <tr key={team._id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{team.teamNo}</td>
+                <tr key={team._id} onClick={() => setViewTeam(team)} className="group cursor-pointer transition-colors hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-800">{team.teamNo}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">{team.leader?.name || "—"}</td>
-                  <td className="px-3 py-4 whitespace-nowrap text-xs"><button onClick={() => setViewTeam(team)} className="text-emerald-600 mr-2">{t("view")}</button><button onClick={() => openEdit(team)} className="text-blue-600 mr-2">{t("edit")}</button><button onClick={() => onDelete(team)} className="text-red-600">{t("delete")}</button></td>
+                  <td className="min-w-[150px] whitespace-nowrap px-4 py-4 text-xs transition-colors group-hover:bg-slate-50"><button onClick={(event) => { event.stopPropagation(); openEdit(team); }} className="mr-3 inline-flex items-center gap-1 font-medium text-blue-600 transition-colors hover:text-blue-800"><ActionIcon name="edit" />{t("edit")}</button><button onClick={(event) => { event.stopPropagation(); onDelete(team); }} className="inline-flex items-center gap-1 font-medium text-red-600 transition-colors hover:text-red-800"><ActionIcon name="delete" />{t("delete")}</button></td>
                 </tr>
               ))}
               {teams.filter((team) => team.teamType === type).length === 0 && (
                 <tr><td colSpan="3" className="px-6 py-4 text-center text-sm text-gray-500">{t(typeCounts[type] ? "teamEmptyPage" : "teamEmptyMatching", { type: t(`teamType${type}`) })}</td></tr>
               )}
             </tbody>
-          </table></div>))}
+          </table></div></div>))}
         </div>
       )}
+
+      <ServerListPagination query={query} setQuery={setQuery} total={total} loading={loading} label="teams" />
 
       <Modal isOpen={Boolean(viewTeam)} onClose={() => setViewTeam(null)} title={viewTeam ? t("teamTitle", { type: t(`teamType${viewTeam.teamType}`), number: viewTeam.teamNo }) : t("teamDetails")}>
         {viewTeam && <div className="space-y-4 text-sm">

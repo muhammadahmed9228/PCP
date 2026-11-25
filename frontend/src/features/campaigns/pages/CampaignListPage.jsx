@@ -6,12 +6,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createNewCampaign, editCampaign, removeCampaign, completeCampaign } from "../store/campaignSlice";
 import { campaignService } from "../services/campaign.service";
 import { useServerList } from "../../../components/shared/useServerList";
-import ServerListControls from "../../../components/shared/ServerListControls";
+import ServerListControls, { ServerListPagination } from "../../../components/shared/ServerListControls";
 import { bootstrapContext } from "../../context/store/contextSlice";
 import { createCampaignSchema } from "../validations/campaign.schema";
 import Modal from "../../../components/shared/Modal";
 import { useTranslation } from "react-i18next";
 import "../../../i18n/i18n";
+import ActionIcon from "../../../components/shared/ActionIcon";
 
 const CampaignListPage = () => {
   const dispatch = useDispatch();
@@ -139,7 +140,7 @@ const CampaignListPage = () => {
           </button>
       </div>
 
-      <ServerListControls query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns"
+      <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns"
         filters={[{ key: "status", label: "Status", options: [
           { value: "current", label: "Current (exclude completed)" }, { value: "all", label: "All statuses" },
           ...["Planning", "Active", "Paused", "Cancelled", "Completed"].map(value => ({ value, label: value }))
@@ -164,7 +165,7 @@ const CampaignListPage = () => {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {currentCampaigns.map((campaign) => (
-                <tr key={campaign._id} className="hover:bg-gray-50/60 transition">
+                <tr key={campaign._id} onClick={() => handleViewClick(campaign)} className="hover:bg-gray-50/60 transition">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="font-semibold text-gray-900">{campaign.campaignName}</div>
                     {campaign.campaignDescription && (
@@ -179,34 +180,27 @@ const CampaignListPage = () => {
                     <span className={getStatusBadge(campaign.status)}>{campaign.status}</span>
                   </td>
                   <td className="min-w-52 bg-gray-100 px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2 lg:sticky lg:right-0 lg:shadow-[-8px_0_12px_-10px_#64748b]">
-                    <button
-                      onClick={() => handleViewClick(campaign)}
-                      className="px-2.5 py-1.5 text-blue-700 hover:text-blue-900 hover:bg-blue-50 rounded-md text-xs font-medium transition"
-                      title="View Campaign details"
-                    >
-                      View
-                    </button>
                     {/* Quick Edit */}
                     <button
-                      onClick={() => handleEditClick(campaign)}
+                      onClick={(event) => { event.stopPropagation(); handleEditClick(campaign); }}
                       disabled={campaign.status === "Completed"}
                       className="px-2.5 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md text-xs font-medium transition disabled:opacity-40"
                       title="Edit Campaign"
                     >
-                      {t("edit")}
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="edit" />{t("edit")}</span>
                     </button>
                     {/* Quick Delete */}
                     <button
-                      onClick={() => handleDeleteClick(campaign)}
+                      onClick={(event) => { event.stopPropagation(); handleDeleteClick(campaign); }}
                       disabled={campaign.status === "Active" || campaign.status === "Completed"}
                       className="px-2.5 py-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md text-xs font-medium transition disabled:opacity-40"
                       title="Delete Campaign"
                     >
-                      {t("delete")}
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="delete" />{t("delete")}</span>
                     </button>
                     {campaign.status === "Active" && (
                       <button
-                        onClick={() => handleCompleteClick(campaign)}
+                        onClick={(event) => { event.stopPropagation(); handleCompleteClick(campaign); }}
                         className="px-2.5 py-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-md text-xs font-medium transition"
                         title="Complete and archive campaign"
                       >
@@ -227,6 +221,8 @@ const CampaignListPage = () => {
           </table>
         </div>
       )}
+
+      <ServerListPagination query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns" />
 
       {/* Campaign Management Hub Modal */}
       {selectedCampaign && (

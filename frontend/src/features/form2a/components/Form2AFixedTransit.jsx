@@ -68,7 +68,10 @@ const TeamTable = ({ title, perfs, totals, bgColor = "indigo", teamType, onReope
             <tr>
               <td className="border p-2" colSpan="2">{t("f2aTotals", { title })}</td>
               <td className="border p-2">{totalVaccinated}</td>
-              <td className="border p-2" colSpan="4">{t("f2aRestInventory")}</td>
+              <td className="border p-2">{perfs.reduce((sum, p) => sum + (Number(p.afpCases) || 0), 0)}</td>
+              <td className="border p-2">{perfs.reduce((sum, p) => sum + (Number(p.zeroDoseRI) || 0), 0)}</td>
+              <td className="border p-2">{perfs.reduce((sum, p) => sum + (Number(p.vaccines?.used) || 0), 0)}</td>
+              <td className="border p-2">{perfs.reduce((sum, p) => sum + (Number(p.markers?.used) || 0), 0)}</td>
               {onReopenSheet && <td className="border p-2">-</td>}
             </tr>
           </tfoot>

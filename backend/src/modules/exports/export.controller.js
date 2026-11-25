@@ -8,7 +8,6 @@ export const exportExcel = asyncHandler(async (req, res) => {
   if (!collectionName || typeof collectionName !== 'string') throw new ApiError(400, 'collectionName is required');
   const sheet = getSheet(collectionName);
   if (sheet) {
-    if (sheet.load && !params.campaignId) throw new ApiError(400, 'campaignId is required');
     if (!sheet.load && !data) throw new ApiError(400, 'data is required');
     const record = sheet.load ? await sheet.load({ ...params, user: req.user, uciId: req.user._id }) : data;
     const workbook = await sheet.build(record);

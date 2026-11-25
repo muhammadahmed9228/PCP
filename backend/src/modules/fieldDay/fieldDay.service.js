@@ -93,7 +93,7 @@ export const changeFieldDay = async (areaId, actor, input) => {
             if (action === "close" && row.enabledDay !== day) throw new ApiError(409, `Team ${row.teamNo}: this is not the enabled day.`);
             if (action === "enable") {
                 if (row.enabledDay != null) throw new ApiError(409, `Team ${row.teamNo}: close its current day first.`);
-                if (row.lastDay != null && day !== row.lastDay + 1) throw new ApiError(409, `Team ${row.teamNo}: enable its next day in sequence.`);
+                if (row.lastDay != null && day > row.lastDay + 1) throw new ApiError(409, `Team ${row.teamNo}: enable a previously closed day or its next day in sequence.`);
             }
             assertDayReady({ rows: [row], unfinishedSheets: row.unfinishedSheets }, action);
         }
@@ -110,7 +110,8 @@ export const changeFieldDay = async (areaId, actor, input) => {
             teamStates = teams.map(team => ({ team: team._id, ...getTeamDayState(area, team._id, team.teamType) }));
         }
         for (const row of rows) {
-            const next = { team: row.teamId, enabledDay: action === "enable" ? day : null, lastDay: day };
+            // Reopening an earlier day must not move the team's furthest reached day backwards.
+            const next = { team: row.teamId, enabledDay: action === "enable" ? day : null, lastDay: Math.max(row.lastDay ?? day, day) };
             const index = teamStates.findIndex(item => same(item.team, row.teamId));
             if (index === -1) teamStates.push(next); else teamStates[index] = next;
         }

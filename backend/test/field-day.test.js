@@ -9,7 +9,7 @@ import { OMP } from "../src/modules/omp/omp.model.js";
 import { TallySheet } from "../src/modules/tallySheet/tallySheet.model.js";
 import { FixedSheet } from "../src/modules/fixedSheet/fixedSheet.model.js";
 import { TransitSheet } from "../src/modules/transitSheet/transitSheet.model.js";
-import { getTeamDayState } from "../src/modules/fieldDay/fieldDay.state.js";
+import { getTeamDayState, teamDayActionAllowed } from "../src/modules/fieldDay/fieldDay.state.js";
 import { assertEnabledFieldDay } from "../src/modules/fieldDay/fieldDay.guard.js";
 import { assertDayReady, changeFieldDay, getFieldDays, getDayRoster } from "../src/modules/fieldDay/fieldDay.service.js";
 import { saveTallySheetDraft, finalizeTallySheet } from "../src/modules/tallySheet/tallySheet.service.js";
@@ -82,7 +82,7 @@ test("stale/offline writes to a closed day are rejected and supervisor correctio
     await assert.doesNotReject(assertEnabledFieldDay({ assignment, campaignDay: 1, actor: aic }));
 });
 
-const stubManagement = (t, state, status = "Active") => {
+const stubManagement = (t, state, status = "Active", onUpdate = () => {}) => {
     const area = { _id: areaId, campaign: campaignId, aic: aicId, fieldDay: state };
     t.mock.method(mongoose, "startSession", async () => ({ withTransaction: async work => work(), endSession: async () => {} }));
     t.mock.method(Area, "findOne", () => chain(area));
@@ -94,8 +94,45 @@ const stubManagement = (t, state, status = "Active") => {
     t.mock.method(TallySheet, "find", () => chain([]));
     t.mock.method(FixedSheet, "find", () => chain([{ team: teamId, point: assignmentId, status: "Finalized" }]));
     t.mock.method(TransitSheet, "find", () => chain([]));
-    return t.mock.method(Area, "updateOne", async () => ({ modifiedCount: 1 }));
+    return t.mock.method(Area, "updateOne", async (filter, change, options) => { onUpdate(filter, change, options); return { modifiedCount: 1 }; });
 };
+
+test("previously closed days and the next day are eligible without skipping ahead", () => {
+    const row = { assignmentCount: 1, planningReady: true, enabledDay: null, lastDay: 3 };
+    for (const day of [1, 2, 3, 4]) assert.equal(teamDayActionAllowed(row, day, "enable"), true);
+    assert.equal(teamDayActionAllowed(row, 5, "enable"), false);
+    assert.equal(teamDayActionAllowed({ ...row, enabledDay: 3 }, 1, "enable"), false);
+    assert.equal(teamDayActionAllowed({ ...row, planningReady: false }, 1, "enable"), false);
+    assert.equal(teamDayActionAllowed({ ...row, assignmentCount: 0 }, 1, "enable"), false);
+});
+
+test("the same closed day can be enabled and closed repeatedly without losing later progress", async t => {
+    const otherTeam = id();
+    const state = { teamControlVersion: 1, revision: 0, teams: [
+        { team: teamId, enabledDay: null, lastDay: 3 },
+        { team: otherTeam, enabledDay: 2, lastDay: 2 }
+    ], history: [] };
+    stubManagement(t, state, "Active", (_filter, change) => {
+        if (!change.$set) return;
+        state.teams = change.$set["fieldDay.teams"];
+        state.teamControlVersion = change.$set["fieldDay.teamControlVersion"];
+        state.revision += change.$inc["fieldDay.revision"];
+        state.history.push(change.$push["fieldDay.history"]);
+    });
+
+    for (const [revision, action] of ["enable", "close", "enable", "close"].entries()) {
+        const result = await changeFieldDay(String(areaId), aic, { action, day: 1, revision, teamIds: [String(teamId)] });
+        const current = state.teams.find(item => String(item.team) === String(teamId));
+        assert.equal(current.enabledDay, action === "enable" ? 1 : null);
+        assert.equal(current.lastDay, 3);
+        assert.equal(result.days[0].rows[0].canEnable, action === "close");
+        assert.equal(result.days[0].rows[0].canClose, action === "enable");
+    }
+    assert.deepEqual(state.history.map(event => event.action), ["enable", "close", "enable", "close"]);
+    assert.ok(state.history.every(event => String(event.actor) === String(aicId) && String(event.teams[0]) === String(teamId)));
+    assert.equal(state.teams.find(item => String(item.team) === String(otherTeam)).enabledDay, 2);
+    assert.equal(teamDayActionAllowed({ assignmentCount: 1, planningReady: true, ...state.teams[0] }, 4, "enable"), true);
+});
 
 test("enabling records the owning actor and audit event", async t => {
     const update = stubManagement(t, {});

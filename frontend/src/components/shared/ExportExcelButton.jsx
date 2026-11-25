@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { exportSheetToExcel } from "../../utils/excelExport";
 
-const ExportExcelButton = ({ collectionName, data, campaignId, ampId, teamId, disabled = false }) => {
+const ExportExcelButton = ({ collectionName, data, campaignId, ampId, teamId, campaignDay, notFoundMessage, disabled = false }) => {
   const { t } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
 
@@ -11,9 +11,9 @@ const ExportExcelButton = ({ collectionName, data, campaignId, ampId, teamId, di
     if ((!data && !campaignId) || isExporting) return;
     setIsExporting(true);
     try {
-      await exportSheetToExcel(collectionName, data, campaignId, ampId, teamId);
+      await exportSheetToExcel(collectionName, data, campaignId, ampId, teamId, campaignDay);
     } catch (error) {
-      toast.error(error.response?.data?.message || t("exportFailed"));
+      toast.error(error.response?.status === 404 && notFoundMessage ? notFoundMessage : error.response?.data?.message || t("exportFailed"));
     } finally {
       setIsExporting(false);
     }

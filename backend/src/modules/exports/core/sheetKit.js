@@ -1,9 +1,9 @@
 import ExcelJS from 'exceljs';
 
-export function createSheetKit({ sheetName, cols, colWidths, colWidth = 8.6, font = process.env.EXPORT_FONT || 'Urdu Typesetting' }) {
+export function createSheetKit({ sheetName, cols, colWidths, colWidth = 8.6, font = process.env.EXPORT_FONT || 'Urdu Typesetting', rtl = true }) {
   if (colWidths) cols = colWidths.length;
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(sheetName, { views: [{ rightToLeft: true, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: .3, right: .3, top: .3, bottom: .3, header: .3, footer: .3 } } });
+  const ws = wb.addWorksheet(sheetName, { views: [{ rightToLeft: rtl, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: .3, right: .3, top: .3, bottom: .3, header: .3, footer: .3 } } });
   for (let c = 1; c <= cols; c++) ws.getColumn(c).width = colWidths ? colWidths[c - 1] : colWidth;
   const thin = { style: 'thin', color: { argb: 'FF000000' } };
   const medium = { style: 'medium', color: { argb: 'FF000000' } };
@@ -13,17 +13,17 @@ export function createSheetKit({ sheetName, cols, colWidths, colWidth = 8.6, fon
     master.value = value === '' || value == null ? null : value;
     for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
       const cell = ws.getCell(r, c);
-      cell.font = { name: font, size: 11, ...opts.font };
-      cell.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true, readingOrder: 'rtl', ...(opts.rotate !== undefined ? { textRotation: opts.rotate } : {}), ...opts.alignment };
+      cell.font = { name: font, size: rtl ? 11 : 10, ...opts.font };
+      cell.alignment = { vertical: 'middle', horizontal: rtl ? 'right' : 'left', wrapText: true, readingOrder: rtl ? 'rtl' : 'ltr', ...(opts.rotate !== undefined ? { textRotation: opts.rotate } : {}), ...opts.alignment };
       cell.border = opts.border === false ? {} : { top: thin, bottom: thin, left: thin, right: thin };
       if (opts.fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: opts.fill } };
     }
     return master;
   };
-  const label = (r1,c1,r2,c2,v,o={}) => put(r1,c1,r2,c2,v,{...o,font:{size:11,...o.font},alignment:{horizontal:'right',indent:1,...o.alignment}});
+  const label = (r1,c1,r2,c2,v,o={}) => put(r1,c1,r2,c2,v,{...o,font:{size:rtl ? 11 : 9,...o.font},alignment:{horizontal:rtl ? 'right' : 'left',indent:1,...o.alignment}});
   const labelC = (r1,c1,r2,c2,v,o={}) => label(r1,c1,r2,c2,v,{...o,alignment:{horizontal:'center',indent:0,...o.alignment}});
-  const val = (r1,c1,r2,c2,v,o={}) => put(r1,c1,r2,c2,v,{...o,font:{size:13,bold:true,...o.font},alignment:{horizontal:'center',...o.alignment}});
-  const heading = (r1,c1,r2,c2,v,o={}) => val(r1,c1,r2,c2,v,{...o,font:{size:14,bold:true,...o.font}});
+  const val = (r1,c1,r2,c2,v,o={}) => put(r1,c1,r2,c2,v,{...o,font:{size:rtl ? 13 : 10,bold:true,...o.font},alignment:{horizontal:'center',...o.alignment}});
+  const heading = (r1,c1,r2,c2,v,o={}) => val(r1,c1,r2,c2,v,{...o,font:{size:rtl ? 14 : 10,bold:true,...o.font}});
   const outline = (r1,c1,r2,c2) => { for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++) { if(r!==r1 && r!==r2 && c!==c1 && c!==c2) continue; const cell=ws.getCell(r,c); cell.border={...cell.border,...(r===r1?{top:medium}:{}),...(r===r2?{bottom:medium}:{}),...(c===c1?{left:medium}:{}),...(c===c2?{right:medium}:{})}; } };
   const signature = (r,c1,c2,labelCols,text) => { label(r,c1,r,c1+labelCols-1,text,{border:false,font:{bold:true}}); put(r,c1+labelCols,r,c2,null,{border:false}); for(let c=c1+labelCols;c<=c2;c++) ws.getCell(r,c).border={bottom:thin}; };
   const rich = (r1,c1,r2,c2,parts,opts={}) => put(r1,c1,r2,c2,{richText:parts.map(p=>({text:p.text,font:{name:font,size:10,...p.font}}))},opts);

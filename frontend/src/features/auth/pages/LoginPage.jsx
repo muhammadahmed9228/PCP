@@ -1,4 +1,3 @@
-import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,21 +34,21 @@ const LoginPage = () => {
   };
 
   return (
-    
-
-    
-    <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8">
-        {/* for fast manual testing */}
-        <p>UCI: 3740637899183</p>
-        <p>AIC: 0987656543422 , 5678456434567</p>
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
-          Polio Campaign Monitoring System
-        </h2>
+    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8 sm:px-6">
+      <div className="grid w-full max-w-3xl items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+        <div className="bg-slate-900 px-6 py-8 text-white sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">Polio Campaign Monitoring</p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight">Welcome back</h1>
+          <p className="mt-2 text-sm text-slate-300">Sign in to your UCI or AIC account.</p>
+        </div>
+        <div className="p-6 sm:p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Role Selection */}
-          <div className="flex justify-center space-x-6 mb-4">
-            <label className="flex items-center">
+          <fieldset>
+          <legend className="mb-2 text-sm font-semibold text-slate-700">Sign in as</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex cursor-pointer items-center rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50">
               <input
                 type="radio"
                 value="UCI"
@@ -58,7 +57,7 @@ const LoginPage = () => {
               />
               <span className="text-sm font-medium text-gray-700">Login as UCI</span>
             </label>
-            <label className="flex items-center">
+            <label className="flex cursor-pointer items-center rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50">
               <input
                 type="radio"
                 value="AIC"
@@ -68,16 +67,19 @@ const LoginPage = () => {
               <span className="text-sm font-medium text-gray-700">Login as AIC</span>
             </label>
           </div>
+          </fieldset>
           {errors.role && (
             <p className="mt-1 text-sm text-red-600 text-center">{errors.role.message}</p>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="login-username" className="block text-sm font-medium text-gray-700">
               Username (CNIC)
             </label>
             <input
               type="text"
+              id="login-username"
+              autoComplete="username"
               {...register("username")}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
               placeholder="Enter your CNIC"
@@ -88,14 +90,16 @@ const LoginPage = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700">
               Password
             </label>
             <input
               type="password"
+              id="login-password"
+              autoComplete="current-password"
               {...register("password")}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              placeholder="••••••••"
+              placeholder="Enter your password"
             />
             {errors.password && (
               <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
@@ -105,7 +109,7 @@ const LoginPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
@@ -116,9 +120,16 @@ const LoginPage = () => {
           <Link to="/register" className="text-blue-600 hover:text-blue-500">
             Register as UCI
           </Link>
-         
         </div>
-         <a href="/team/login" className="w-full bg-blue-400 text-white py-2 rounded-md font-medium shadow m-6 p-6 hover:bg-blue-700">Field teams Login</a>
+        </div>
+      </div>
+      {/* Temporary testing shortcuts */}
+      <aside className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">
+        <h2 className="font-semibold text-slate-800">Testing shortcuts</h2>
+        <p className="mt-2 break-words">UCI: 3740637899183</p>
+        <p className="mt-1 break-words">AIC: 0987656543422, 5678456434567</p>
+        <Link to="/team/login" className="mt-4 inline-flex rounded-md border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Field teams Login</Link>
+      </aside>
       </div>
     </div>
   );

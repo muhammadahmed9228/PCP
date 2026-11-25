@@ -94,7 +94,7 @@ async function aicFixture(page, count = 3) {
         for (const row of rows.filter(row => body.teamIds.includes(row.teamId))) {
           row.enabledDay = body.action === "enable" ? body.day : null;
           row.lastDay = body.day;
-          row.canEnable = false;
+          row.canEnable = body.action === "close";
           row.canClose = body.action === "enable";
           row.dayStatus = body.action === "enable" ? "Enabled" : "Closed";
         }
@@ -128,6 +128,23 @@ test("individual enable and close require confirmation and affect only that team
   await page.getByRole("dialog").getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(row).toContainText("Closed");
   expect(fixture.writes[1].teamIds).toEqual(fixture.writes[0].teamIds);
+});
+
+test("a closed day can be enabled and closed again for the selected team", async ({ page }) => {
+  const fixture = await aicFixture(page);
+  const row = page.locator("tbody tr").first();
+  const otherRow = page.locator("tbody tr").nth(1);
+  for (const action of ["Enable day", "Close day", "Enable day", "Close day"]) {
+    await expect(row.getByRole("button", { name: action, exact: true })).toBeEnabled();
+    await row.getByRole("button", { name: action, exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm", exact: true }).click();
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+  }
+  expect(fixture.writes.map(write => write.action)).toEqual(["enable", "close", "enable", "close"]);
+  expect(fixture.writes.map(write => write.revision)).toEqual([0, 1, 2, 3]);
+  expect(fixture.writes.every(write => write.day === 1 && write.teamIds.length === 1 && write.teamIds[0] === fixture.state.days[0].rows[0].teamId)).toBeTruthy();
+  await expect(row).toContainText("Closed");
+  await expect(otherRow.getByRole("button", { name: "Enable day", exact: true })).toBeEnabled();
 });
 
 test("bulk enable and close confirm only selected teams", async ({ page }) => {

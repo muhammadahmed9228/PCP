@@ -96,7 +96,7 @@ export const getAreasForCampaign = asyncHandler(async (req, res) => {
             conditions.$or = [{ areaNo: pattern }, { areaName: pattern }, { areaDescription: pattern }];
         }
         const [items, total, occupiedAicIds] = await Promise.all([
-            Area.find(conditions).populate("aic", "aicNo aicName username phoneNumber")
+            Area.find(conditions).populate("aic", "aicNo aicName username phoneNumber profileImage")
                 .sort({ [sort]: direction, _id: direction }).skip((page - 1) * limit).limit(limit),
             Area.countDocuments(conditions),
             Area.distinct("aic", scope)

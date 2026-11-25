@@ -12,6 +12,23 @@ import "../../../i18n/i18n";
 
 const formatDate = date => date ? new Date(date).toLocaleString() : "—";
 
+const SectionReview = ({ section, previous, disabled, save }) => {
+  const { t } = useTranslation();
+  const [decision, setDecision] = useState(previous?.decision || "");
+  const [comment, setComment] = useState(previous?.comment || "");
+  return <div className="rounded border border-gray-200 p-3 text-sm">
+    <div className="font-semibold">{t("ampSectionReviewLabel", { section })}</div>
+    <div className="mt-2 flex flex-wrap gap-3">
+      <label><input type="radio" name={`section-review-${section}`} checked={decision === "correct"} disabled={disabled} onChange={() => { setDecision("correct"); setComment(""); }} /> ✓ {t("ampSectionCorrect")}</label>
+      <label><input type="radio" name={`section-review-${section}`} checked={decision === "needsCorrection"} disabled={disabled} onChange={() => setDecision("needsCorrection")} /> ✕ {t("ampSectionCorrection")}</label>
+    </div>
+    {decision === "needsCorrection" && <label className="mt-2 block">{t("ampSectionComment")}
+      <textarea value={comment} onChange={event => setComment(event.target.value)} disabled={disabled || decision !== "needsCorrection"} maxLength={500} rows={2} className="mt-1 block w-full rounded border p-2 disabled:bg-gray-100" />
+    </label>}
+    <button type="button" disabled={disabled || !decision || (decision === "needsCorrection" && !comment.trim())} onClick={() => save(section, decision, comment)} className="mt-2 rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">{t("ampSaveSectionReview")}</button>
+  </div>;
+};
+
 const AmpReviewPage = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -129,15 +146,32 @@ const AmpReviewPage = () => {
     }
   };
 
+  const saveSection = async (section, decision, comment) => {
+    if (!amp || busy) return;
+    setBusy(true);
+    try {
+      const response = await ampService.reviewSection(areaId, { section, decision, comment: decision === "correct" ? "" : comment, version: amp.__v });
+      setAmp(response.data);
+      toast.success(t("ampSectionSaved"));
+    } catch (error) {
+      toast.error(error.response?.data?.message || t("ampReviewError"));
+      setRefreshKey(key => key + 1);
+    } finally { setBusy(false); }
+  };
+
   const selectedCampaign = campaigns.find(campaign => campaign._id === campaignId);
   const selectedRow = rows.find(row => row.area._id === areaId);
   const assignmentMatches = selectedRow?.aic?._id && String(selectedRow.aic._id) === String(amp?.aic);
   const canReview = amp?.status === "Finalized" && selectedCampaign?.status === "Planning" && assignmentMatches;
+  const renderReview = section => {
+    const previous = [...(amp?.sectionReviews || [])].reverse().find(item => item.section === section && item.submittedAt === amp.finalizedAt);
+    return <SectionReview key={`${section}-${amp?.__v}`} section={section} previous={previous} disabled={!canReview || busy} save={saveSection} />;
+  };
   const tabs = [
-    { name: t("ampSnapshotTab"), content: <AmpSnapshot data={amp} /> },
-    { name: t("ampPopulationsTab"), content: <TabAmpPopulations /> },
-    { name: t("ampLogisticsTab"), content: <TabAmpLogistics /> },
-    { name: t("ampSocialTab"), content: <TabAmpSocial /> }
+    { name: t("ampSnapshotTab"), content: <AmpSnapshot data={amp} renderReview={renderReview} /> },
+    { name: t("ampPopulationsTab"), content: <TabAmpPopulations readOnly renderReview={renderReview} /> },
+    { name: t("ampLogisticsTab"), content: <TabAmpLogistics readOnly renderReview={renderReview} /> },
+    { name: t("ampSocialTab"), content: <TabAmpSocial readOnly renderReview={renderReview} /> }
   ];
 
   return (
@@ -198,7 +232,7 @@ const AmpReviewPage = () => {
             {tabs.map((item, index) => <button type="button" key={item.name} onClick={() => setTab(index)} className={`whitespace-nowrap px-3 py-2 text-sm ${tab === index ? "border-b-2 border-blue-700 font-semibold text-blue-800" : "text-gray-600"}`}>{item.name}</button>)}
           </div>
           <div className="p-5">
-            <FormProvider {...methods}><fieldset disabled aria-label={t("ampReviewDetails")}>{tabs[tab].content}</fieldset></FormProvider>
+            <FormProvider {...methods}>{tabs[tab].content}</FormProvider>
           </div>
           <div className="border-t p-5">
             <h4 className="font-semibold text-gray-800">{t("ampReviewHistory")}</h4>

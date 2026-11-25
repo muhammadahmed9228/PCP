@@ -5,6 +5,7 @@ import { fetchCampaigns } from "../store/campaignSlice";
 import { useTranslation } from "react-i18next";
 import "../../../i18n/i18n";
 import { clearAreas, fetchAreasForCampaign } from "../../areas/store/areaSlice";
+import ActionIcon from "../../../components/shared/ActionIcon";
 
 const CampaignHistoryPage = () => {
   const dispatch = useDispatch();
@@ -60,7 +61,7 @@ const CampaignHistoryPage = () => {
                   <td className="px-5 py-4 text-sm text-slate-600">{campaign.completedAt ? new Date(campaign.completedAt).toLocaleDateString() : "—"}</td>
                   <td className="px-5 py-4 text-right">
                     <button type="button" onClick={() => setSelectedCampaign(campaign)} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">
-                      {t("viewDetails")}
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="view" />{t("viewDetails")}</span>
                     </button>
                   </td>
                 </tr>

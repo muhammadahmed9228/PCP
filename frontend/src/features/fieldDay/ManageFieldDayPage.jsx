@@ -80,15 +80,15 @@ function FieldDayManager({ areaId }) {
     ["sort", "fieldDaySort", [["teamNo", t("team")], ["teamType", t("teamType")], ["status", t("status")], ["dayStatus", t("fieldDayAccess")]]],
     ["order", "fieldDayOrder", [["asc", t("fieldDayAscending")], ["desc", t("fieldDayDescending")]]]
   ];
-  return <div className="space-y-6">
-    <div><h2 className="text-2xl font-bold text-gray-800">{t("manageFieldDay")}</h2><p className="mt-2 text-sm text-gray-600">{t("fieldDayDescription")}</p></div>
+  return <div className="min-w-0 space-y-5 sm:space-y-6">
+    <div><h2 className="text-xl font-bold text-gray-800 sm:text-2xl">{t("manageFieldDay")}</h2><p className="mt-2 text-sm text-gray-600">{t("fieldDayDescription")}</p></div>
     {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}
     {!data ? <div><p>{t("fieldDayLoading")}</p>{error && <button type="button" onClick={refresh} disabled={busy} className={button}>{t("fieldDayRefresh")}</button>}</div> : <>
-      <section className="space-y-4 rounded-lg border bg-white p-4">
+      <section className="space-y-4 rounded-lg border bg-white p-3 sm:p-4">
         {!active && <p className="text-sm text-amber-800">{t("fieldDayActiveOnly")}</p>}
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm font-medium">{t("campaignDay")}<select value={day} disabled={locked} onChange={e => { setDay(Number(e.target.value)); setSelectedIds([]); setFilters(f => ({ ...f, page: 1 })); }} className={control}>{[1,2,3,4,5,6,7].map(d => <option key={d} value={d}>{t("fieldDayOpened", { day: d })}</option>)}</select></label>
-          <button type="button" onClick={refresh} disabled={locked} className={button}>{t("fieldDayRefresh")}</button>
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <label className="w-full text-sm font-medium sm:w-56">{t("campaignDay")}<select value={day} disabled={locked} onChange={e => { setDay(Number(e.target.value)); setSelectedIds([]); setFilters(f => ({ ...f, page: 1 })); }} className={control}>{[1,2,3,4,5,6,7].map(d => <option key={d} value={d}>{t("fieldDayOpened", { day: d })}</option>)}</select></label>
+          <button type="button" onClick={refresh} disabled={locked} className={`${button} w-full sm:w-auto`}>{t("fieldDayRefresh")}</button>
         </div>
         <p className="text-sm text-gray-600">{t("fieldDayRequirements")}</p>
         <details><summary className="cursor-pointer text-sm font-semibold text-blue-700">{t("fieldDayFilters")}</summary>
@@ -99,7 +99,7 @@ function FieldDayManager({ areaId }) {
         </details>
       </section>
       <section className="overflow-hidden rounded-lg border bg-white">
-        <div className="flex flex-wrap items-center gap-3 border-b p-4">
+        <div className="flex flex-wrap items-center gap-3 border-b p-3 sm:p-4">
           <span className="text-sm" aria-live="polite">{t("fieldDaySelected", { count: selected.length })}</span>
           <button type="button" onClick={() => confirm("enable", selected)} disabled={locked || !canAct("enable", selected)} className={primary}>{t("fieldDayBulkEnable")}</button>
           <button type="button" onClick={() => confirm("close", selected)} disabled={locked || !canAct("close", selected)} className={button}>{t("fieldDayBulkClose")}</button>
@@ -118,7 +118,7 @@ function FieldDayManager({ areaId }) {
           </tr>)}
           {!visible.length && <tr><td colSpan={8} className="p-4 text-gray-500">{t("fieldDayNoMatches")}</td></tr>}
         </tbody></table></div>
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+        <div className="flex flex-col items-start gap-3 p-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4">
           <span>{t("fieldDayTotal", { count: filtered.length })}</span>
           <label>{t("fieldDayPageSize")} <select disabled={locked} value={filters.limit} onChange={e => update("limit", Number(e.target.value))} className="rounded border p-2">{[10,20,50,100].map(limit => <option key={limit} value={limit}>{limit}</option>)}</select></label>
           <div className="flex items-center gap-3"><button type="button" disabled={locked || page === 1} onClick={() => update("page", page - 1)} className={button}>{t("fieldDayPrevious")}</button><span>{t("fieldDayPage", { page, pages })}</span><button type="button" disabled={locked || page === pages} onClick={() => update("page", page + 1)} className={button}>{t("fieldDayNextPage")}</button></div>

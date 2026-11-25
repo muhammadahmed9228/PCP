@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const ScrollToTopButton = ({ targetId }) => {
   const [visible, setVisible] = useState(false);
+  const [position, setPosition] = useState({ right: 20, bottom: 20 });
+  const dragState = useRef(null);
+  const wasDragged = useRef(false);
   const getScrollTarget = useCallback(() => {
     const container = targetId ? document.getElementById(targetId) : null;
     return container && container.scrollHeight > container.clientHeight ? container : window;
@@ -20,7 +23,37 @@ const ScrollToTopButton = ({ targetId }) => {
   }, [getScrollTarget, targetId]);
 
   const scrollToTop = () => getScrollTarget()?.scrollTo({ top: 0, behavior: "smooth" });
-  return <button type="button" onClick={scrollToTop} aria-label="Scroll to top" title="Scroll to top" className={`portal-scroll-top fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white shadow-lg ring-4 ring-white/70 transition hover:-translate-y-0.5 hover:bg-blue-700 ${visible ? "opacity-100" : "opacity-60"}`}>Top</button>;
+  useEffect(() => {
+    const move = (event) => {
+      if (!dragState.current) return;
+      const { startX, startY, startRight, startBottom } = dragState.current;
+      if (Math.abs(event.clientX - startX) > 4 || Math.abs(event.clientY - startY) > 4) wasDragged.current = true;
+      setPosition({
+        right: Math.max(8, Math.min(window.innerWidth - 52, startRight - (event.clientX - startX))),
+        bottom: Math.max(8, Math.min(window.innerHeight - 52, startBottom - (event.clientY - startY))),
+      });
+    };
+    const stop = () => { dragState.current = null; };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", stop); };
+  }, []);
+
+  const startDrag = (event) => {
+    wasDragged.current = false;
+    dragState.current = { startX: event.clientX, startY: event.clientY, startRight: position.right, startBottom: position.bottom };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleClick = () => {
+    if (wasDragged.current) {
+      wasDragged.current = false;
+      return;
+    }
+    scrollToTop();
+  };
+
+  return <button type="button" onPointerDown={startDrag} onClick={handleClick} aria-label="Scroll to top" title="Scroll to top" style={{ right: position.right, bottom: position.bottom, touchAction: "none" }} className={`portal-scroll-top fixed z-40 flex h-11 w-11 cursor-grab items-center justify-center rounded-full bg-slate-900 text-white shadow-lg ring-4 ring-white/70 transition hover:-translate-y-0.5 hover:bg-blue-700 active:cursor-grabbing ${visible ? "opacity-100" : "opacity-60"}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="m5 12 7-7 7 7M12 19V6" /></svg></button>;
 };
 
 export default ScrollToTopButton;

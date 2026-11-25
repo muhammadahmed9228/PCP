@@ -1,6 +1,11 @@
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { saveAMPDraft, finalizeAMP, getAMPData, listAMPReviews, getAMPForReview, reviewAMP } from "./amp.service.js";
+import { saveAMPDraft, finalizeAMP, getAMPData, listAMPReviews, getAMPForReview, reviewAMP, reviewAMPSection } from "./amp.service.js";
+
+export const reviewSection = asyncHandler(async (req, res) => {
+    const amp = await reviewAMPSection(req.params.areaId, req.user._id, req.body?.section, req.body?.decision, req.body?.comment, req.body?.version);
+    return res.status(200).json(new ApiResponse(200, amp, "Section review saved"));
+});
 
 export const saveDraft = asyncHandler(async (req, res) => {
     const { areaId } = req.params;

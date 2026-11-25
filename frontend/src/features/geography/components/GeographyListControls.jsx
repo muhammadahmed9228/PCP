@@ -1,10 +1,22 @@
 import { useTranslation } from "react-i18next";
 
-const GeographyListControls = ({ kind, query, setQuery, teams, total, loading }) => {
+export const GeographyPagination = ({ query, setQuery, total, loading }) => {
+  const { t } = useTranslation();
+  const pages = Math.max(1, Math.ceil(total / query.limit));
+  return <div className="flex flex-wrap items-center justify-between gap-2 border-t p-3 text-xs text-gray-600">
+    <span>{t("geoTotal")}: {total}</span>
+    <div className="ml-auto flex items-center gap-2">
+      <button type="button" disabled={loading || query.page <= 1} onClick={() => setQuery(current => ({ ...current, page: current.page - 1 }))} className="rounded border bg-white px-2 py-1 disabled:opacity-40">{t("geoPrevious")}</button>
+      <span>{t("geoPage")} {query.page} / {pages}</span>
+      <button type="button" disabled={loading || query.page >= pages} onClick={() => setQuery(current => ({ ...current, page: current.page + 1 }))} className="rounded border bg-white px-2 py-1 disabled:opacity-40">{t("geoNext")}</button>
+    </div>
+  </div>;
+};
+
+const GeographyListControls = ({ kind, query, setQuery, teams }) => {
   const { t } = useTranslation();
   const isRoute = kind === "routes";
   const maxDay = isRoute ? 3 : 7;
-  const pages = Math.max(1, Math.ceil(total / query.limit));
   const update = (field, value) => setQuery(current => ({
     ...current,
     [field]: value,
@@ -68,14 +80,6 @@ const GeographyListControls = ({ kind, query, setQuery, teams, total, loading })
             {[10, 20, 50, 100].map(value => <option key={value} value={value}>{value}</option>)}
           </select>
         </label>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-gray-600">
-        <span>{t("geoTotal")}: {total}</span>
-        <div className="flex items-center gap-2">
-          <button type="button" disabled={loading || query.page <= 1} onClick={() => setQuery(current => ({ ...current, page: current.page - 1 }))} className="rounded border bg-white px-2 py-1 disabled:opacity-40">{t("geoPrevious")}</button>
-          <span>{t("geoPage")} {query.page} / {pages}</span>
-          <button type="button" disabled={loading || query.page >= pages} onClick={() => setQuery(current => ({ ...current, page: current.page + 1 }))} className="rounded border bg-white px-2 py-1 disabled:opacity-40">{t("geoNext")}</button>
-        </div>
       </div>
     </div>
   );

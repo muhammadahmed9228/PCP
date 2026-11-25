@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerNewAIC, editAIC, removeAIC, assignAic, unassignAic } from "../store/aicSlice";
 import { aicService } from "../services/aic.service";
 import { useServerList } from "../../../components/shared/useServerList";
-import ServerListControls from "../../../components/shared/ServerListControls";
+import ServerListControls, { ServerListPagination } from "../../../components/shared/ServerListControls";
 import { fetchCampaigns } from "../../campaigns/store/campaignSlice";
 import { registerAicSchema, updateAicSchema } from "../validations/aic.schema";
 import Modal from "../../../components/shared/Modal";
@@ -16,6 +16,7 @@ import { imageService } from "../../../services/image.service";
 import ImageUploader from "../../../components/shared/ImageUploader";
 import { prepareImage } from "../../../utils/imageUpload";
 import ProfileAvatar from "../../../components/shared/ProfileAvatar";
+import ActionIcon from "../../../components/shared/ActionIcon";
 
 const AicManagementPage = () => {
   const dispatch = useDispatch();
@@ -192,7 +193,7 @@ const AicManagementPage = () => {
         </button>
       </div>
 
-      <ServerListControls query={query} setQuery={setQuery} total={total} loading={aicsLoading} label="AICs"
+      <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={aicsLoading} label="AICs"
         filters={[
           { key: "assignment", label: "Campaign assignment", options: [{ value: "all", label: "All" }, { value: "assigned", label: "Assigned" }, { value: "unassigned", label: "Unassigned" }] },
           { key: "employment", label: "Employment", options: [{ value: "all", label: "All" }, { value: "government", label: "Government" }, { value: "other", label: "Private / volunteer" }] }
@@ -220,7 +221,7 @@ const AicManagementPage = () => {
               {aics.map((aic) => (
                 (() => {
                   const assignedCampaign = getAssignedCampaign(aic);
-                  return <tr key={aic._id} className="hover:bg-gray-50/60 transition">
+                  return <tr key={aic._id} onClick={() => setViewingAic(aic)} className="hover:bg-gray-50/60 transition">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{aic.aicNo}</td>
                   <td className="px-6 py-4 font-medium text-gray-900"><div className="flex items-center gap-3"><ProfileAvatar image={aic.profileImage} name={aic.aicName} className="h-9 w-9 text-xs text-slate-700" /><span className="whitespace-nowrap">{aic.aicName}</span></div></td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">{aic.username}</td>
@@ -237,33 +238,26 @@ const AicManagementPage = () => {
                     {assignedCampaign && <div className="mt-1 text-[11px] text-gray-500">{assignedCampaign.campaignName}</div>}
                   </td>
                   <td className="sticky  right-0 z-10 min-w-64 bg-gray-100 text-slate-900 px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2 shadow-[-8px_0_12px_-10px_#64748b]">
-                    <button
-                      onClick={() => setViewingAic(aic)}
-                      className="text-blue-700 hover:text-blue-900 hover:bg-blue-50 px-2.5 py-1.5 rounded-md text-xs font-medium transition"
-                      title="View AIC details"
-                    >
-                      View
-                    </button>
                     <button 
-                      onClick={() => assignedCampaign ? handleUnassignClick(aic) : handleAssignClick(aic)}
+                      onClick={(event) => { event.stopPropagation(); assignedCampaign ? handleUnassignClick(aic) : handleAssignClick(aic); }}
                       className={assignedCampaign ? "text-orange-700 hover:text-orange-900 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-md text-xs font-semibold border border-orange-200 transition" : "text-green-700 hover:text-green-900 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-md text-xs font-semibold border border-green-200 transition"}
                       title={assignedCampaign ? t("unassignFromCampaign") : t("assignToCampaign")}
                     >
-                      {assignedCampaign ? t("unassign") : t("assign")}
+                      <span className="inline-flex items-center gap-1"><ActionIcon name={assignedCampaign ? "unassign" : "assign"} />{assignedCampaign ? t("unassign") : t("assign")}</span>
                     </button>
                     <button 
-                      onClick={() => handleEditClick(aic)}
+                      onClick={(event) => { event.stopPropagation(); handleEditClick(aic); }}
                       className="text-gray-700 hover:text-gray-900 hover:bg-gray-100 px-2.5 py-1.5 rounded-md text-xs font-medium transition"
                       title="Edit AIC details"
                     >
-                      Edit
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="edit" />Edit</span>
                     </button>
                     <button 
-                      onClick={() => handleDeleteClick(aic)}
+                      onClick={(event) => { event.stopPropagation(); handleDeleteClick(aic); }}
                       className="text-red-600 hover:text-red-800 hover:bg-red-50 px-2.5 py-1.5 rounded-md text-xs font-medium transition"
                       title="Delete AIC"
                     >
-                      Delete
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="delete" />Delete</span>
                     </button>
                   </td>
                   </tr>;
@@ -280,6 +274,8 @@ const AicManagementPage = () => {
           </table>
         </div>
       )}
+
+      <ServerListPagination query={query} setQuery={setQuery} total={total} loading={aicsLoading} label="AICs" />
 
       {/* Read-only AIC Details Modal */}
       <Modal isOpen={!!viewingAic} onClose={() => setViewingAic(null)} title={`View AIC: ${viewingAic?.aicName || ""}`}>

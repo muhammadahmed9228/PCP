@@ -6,7 +6,25 @@ import { Campaign } from "../src/modules/campaigns/campaign.model.js";
 import { AMP } from "../src/modules/amp/amp.model.js";
 import { UCI } from "../src/modules/users/uci.model.js";
 import { AIC } from "../src/modules/users/aic.model.js";
-import { finalizeAMP, getAMPData, reviewAMP, saveAMPDraft } from "../src/modules/amp/amp.service.js";
+import { finalizeAMP, getAMPData, reviewAMP, reviewAMPSection, saveAMPDraft } from "../src/modules/amp/amp.service.js";
+
+test("section review requires a correction comment and forbids comments for correct sections", async () => {
+    for (const [decision, comment] of [["needsCorrection", "  "], ["correct", "unexpected"]]) {
+        await assert.rejects(reviewAMPSection(String(areaId), uciId, 1, decision, comment, 0), error => error.statusCode === 400);
+    }
+});
+
+test("section review records the submitted version and rejects concurrent changes", async t => {
+    setupArea(t);
+    const submittedAt = new Date();
+    t.mock.method(AMP, "findOne", async () => ({ _id: new mongoose.Types.ObjectId(), aic: aicId, status: "Finalized", finalizedAt: submittedAt }));
+    const update = t.mock.method(AMP, "findOneAndUpdate", async () => null);
+    await assert.rejects(reviewAMPSection(String(areaId), uciId, 4, "needsCorrection", "  Update total  ", 2), error => error.statusCode === 409);
+    const [filter, change] = update.mock.calls[0].arguments;
+    assert.equal(filter.__v, 2);
+    assert.equal(change.$push.sectionReviews.comment, "Update total");
+    assert.equal(change.$push.sectionReviews.submittedAt, submittedAt);
+});
 
 const uciId = new mongoose.Types.ObjectId();
 const aicId = new mongoose.Types.ObjectId();

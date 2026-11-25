@@ -152,6 +152,26 @@ export const getAMPForReview = async (areaId, uciId) => {
     return amp;
 };
 
+export const reviewAMPSection = async (areaId, uciId, section, decision, comment, version) => {
+    if (!Number.isInteger(section) || section < 1 || section > 13 || !["correct", "needsCorrection"].includes(decision) || !Number.isSafeInteger(version) || version < 0)
+        throw new ApiError(400, "Invalid section review.");
+    if (typeof comment !== "string" || comment.length > 500 || (decision === "needsCorrection" && !comment.trim()) || (decision === "correct" && comment.trim()))
+        throw new ApiError(400, "A correction requires a comment of up to 500 characters; correct sections cannot have a comment.");
+    const { area, campaign } = await getOwnedArea(areaId, uciId);
+    if (campaign.status !== "Planning") throw new ApiError(403, "AMP review is only available during Planning.");
+    const amp = await AMP.findOne({ area: areaId, uci: uciId });
+    if (!amp) throw new ApiError(404, "AMP not found.");
+    if (!amp.aic.equals(area.aic)) throw new ApiError(409, "AMP AIC does not match the area's assigned AIC.");
+    if (amp.status !== "Finalized" || !amp.finalizedAt) throw new ApiError(409, "Only a submitted AMP can be reviewed.");
+    const updated = await AMP.findOneAndUpdate(
+        { _id: amp._id, aic: area.aic, uci: uciId, status: "Finalized", __v: version, finalizedAt: amp.finalizedAt },
+        { $push: { sectionReviews: { section, decision, comment: comment.trim(), reviewer: uciId, submittedAt: amp.finalizedAt, at: new Date() } }, $inc: { __v: 1 } },
+        { new: true, runValidators: true }
+    );
+    if (!updated) throw new ApiError(409, "AMP changed. Reload and try again.");
+    return updated;
+};
+
 export const reviewAMP = async (areaId, uciId, action, reason) => {
     const { area, campaign } = await getOwnedArea(areaId, uciId);
     if (campaign.status !== "Planning") throw new ApiError(403, "AMP review is only available during Planning.");

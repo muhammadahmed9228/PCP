@@ -5,13 +5,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createNewArea, editArea, removeArea } from "../store/areaSlice";
 import { areaService } from "../services/area.service";
 import { useServerList } from "../../../components/shared/useServerList";
-import ServerListControls from "../../../components/shared/ServerListControls";
+import ServerListControls, { ServerListPagination } from "../../../components/shared/ServerListControls";
 import { fetchCampaigns } from "../../campaigns/store/campaignSlice";
 import { fetchAICs } from "../../aics/store/aicSlice";
 import { createAreaSchema } from "../validations/area.schema";
 import Modal from "../../../components/shared/Modal";
 import { useTranslation } from "react-i18next";
 import "../../../i18n/i18n";
+import ActionIcon from "../../../components/shared/ActionIcon";
+import ProfileAvatar from "../../../components/shared/ProfileAvatar";
 
 const AreaManagementPage = () => {
   const dispatch = useDispatch();
@@ -156,7 +158,7 @@ const AreaManagementPage = () => {
         </div>
       </div>
 
-      {selectedCampaignId && <ServerListControls query={query} setQuery={setQuery} total={total} loading={areasLoading} label="areas"
+      {selectedCampaignId && <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={areasLoading} label="areas"
         filters={[{ key: "aicId", label: "Assigned AIC", options: [
           { value: "", label: "All AICs" },
           ...assignedAicsToCampaign.map(aic => ({ value: aic._id, label: `${aic.aicName} (${aic.aicNo})` }))
@@ -183,7 +185,7 @@ const AreaManagementPage = () => {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {areas.map((area) => (
-                <tr key={area._id} className="hover:bg-gray-50 transition-colors">
+                <tr key={area._id} onClick={() => setViewingArea(area)} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                     <span className="px-2.5 py-1 rounded bg-blue-50 text-blue-700 font-mono text-xs">
                       {area.areaNo}
@@ -196,37 +198,35 @@ const AreaManagementPage = () => {
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    <div className="flex items-center gap-3">
+                    <ProfileAvatar image={area.aic?.profileImage} name={area.aic?.aicName} className="h-9 w-9 text-xs text-slate-700" />
+                    <div>
                     <span className="font-medium text-gray-900">{area.aic?.aicName || "Unknown AIC"}</span>
                     {area.aic?.aicNo && (
                       <span className="text-xs text-gray-500 block">AIC No: {area.aic?.aicNo}</span>
                     )}
+                    </div>
+                    </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {area.aic?.phoneNumber || "N/A"}
                   </td>
                   <td className="px-6 py-4 bg-gray-100 whitespace-nowrap text-right text-sm font-medium">
                     <button
-                      onClick={() => setViewingArea(area)}
-                      className="text-blue-700 hover:text-blue-900 mr-4"
-                      title="View Area details"
-                    >
-                      View
-                    </button>
-                    <button
-                      onClick={() => handleOpenEdit(area)}
+                      onClick={(event) => { event.stopPropagation(); handleOpenEdit(area); }}
                       disabled={isCompleted}
                       className="text-blue-600 hover:text-blue-900 mr-4 disabled:opacity-40 disabled:cursor-not-allowed"
                       title={isCompleted ? "Completed campaigns cannot be modified" : "Edit Area"}
                     >
-                      Edit
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="edit" />Edit</span>
                     </button>
                     <button
-                      onClick={() => handleDeleteArea(area)}
+                      onClick={(event) => { event.stopPropagation(); handleDeleteArea(area); }}
                       disabled={!isPlanningPhase}
                       className="text-red-600 hover:text-red-900 disabled:opacity-40 disabled:cursor-not-allowed"
                       title={!isPlanningPhase ? "Areas can only be deleted during the Planning phase" : "Delete Area"}
                     >
-                      Delete
+                      <span className="inline-flex items-center gap-1"><ActionIcon name="delete" />Delete</span>
                     </button>
                   </td>
                 </tr>
@@ -242,6 +242,8 @@ const AreaManagementPage = () => {
           </table>
         </div>
       )}
+
+      {selectedCampaignId && <ServerListPagination query={query} setQuery={setQuery} total={total} loading={areasLoading} label="areas" />}
 
       {/* Read-only Area Details Modal */}
       <Modal isOpen={!!viewingArea} onClose={() => setViewingArea(null)} title={`View Area: ${viewingArea?.areaName || ""}`}>

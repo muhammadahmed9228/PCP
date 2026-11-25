@@ -110,7 +110,7 @@ const Form2AMobile = ({ data, onReopenSheet }) => {
           </tbody>
           <tfoot className="bg-blue-600 text-white font-bold">
             <tr>
-              <td className="border p-2" colSpan="2">{t("f2aAreaTotals")}</td>
+              <td className="border p-2" colSpan="2">{t("f2aTotalsLabel")}</td>
               <td className="border p-2">{totals.targetHouseholds || 0}</td>
               <td className="border p-2">{totals.visitedHouseholds || 0}</td>
               <td className="border p-2">{totals.ompChildrenUnder1 || 0}</td>

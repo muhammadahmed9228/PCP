@@ -14,6 +14,6 @@ export const getTeamDayState = (area, teamId, teamType) => {
 
 export const teamDayActionAllowed = (row, day, action) => {
     if (row.assignmentCount !== 1) return false;
-    if (action === "enable") return row.planningReady && row.enabledDay == null && (row.lastDay == null || day === row.lastDay + 1);
+    if (action === "enable") return row.planningReady && row.enabledDay == null && (row.lastDay == null || day <= row.lastDay + 1);
     return row.enabledDay === day && row.status === "Finalized" && !row.unfinishedSheets;
 };

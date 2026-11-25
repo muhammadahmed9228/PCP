@@ -11,7 +11,8 @@ import "../../../i18n/i18n";
 import ImageUploader from "../../../components/shared/ImageUploader";
 import { imageService } from "../../../services/image.service";
 import { useGeographyListing } from "../hooks/useGeographyListing";
-import GeographyListControls from "../components/GeographyListControls";
+import GeographyListControls, { GeographyPagination } from "../components/GeographyListControls";
+import ActionIcon from "../../../components/shared/ActionIcon";
 
 const initialQuery = () => ({ search: "", filter: "all", teamId: "", day: "", pointType: "", sort: "campaignDay", order: "asc", page: 1, limit: 10 });
 
@@ -187,16 +188,16 @@ const GeographyManagementPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
-        <h2 className="text-2xl font-bold text-gray-800">{t("geographyDivisions")}</h2>
-        <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">{t("geographyDivisions")}</h2>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
           <button
             onClick={() => openModalFor("routes")}
             disabled={mobileTeams.length === 0}
             title={mobileTeams.length === 0 ? t("geoRegisterMobile") : ""}
-            className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            className="w-full rounded bg-blue-600 px-4 py-2 text-sm text-white shadow hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             + {t("addRoute")}
           </button>
@@ -204,17 +205,16 @@ const GeographyManagementPage = () => {
             onClick={() => openModalFor("points")}
             disabled={fpTeams.length === 0}
             title={fpTeams.length === 0 ? t("geoRegisterFixedTransit") : ""}
-            className="bg-purple-600 text-white px-4 py-2 rounded shadow hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            className="w-full rounded bg-purple-600 px-4 py-2 text-sm text-white shadow hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             + {t("addPoint")}
           </button>
         </div>
       </div>
 
-      <section aria-label={t("geoFilters")} className="sticky top-0 z-20 min-w-0 rounded-lg border border-gray-200 bg-white shadow-md">
-        <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)} className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-gray-50">
-          <span>{t("geoFilters")}</span>
-          <span className="text-xs text-blue-700">{filtersOpen ? t("geoHide") : t("geoShow")}</span>
+      <section aria-label={t("geoFilters")} className={filtersOpen ? "sticky top-0 z-20 min-w-0 rounded-lg border border-gray-200 bg-white shadow-md" : "sticky top-0 z-20 min-w-0"}>
+        <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          {t(filtersOpen ? "listHideFilters" : "listShowFilters")}
         </button>
         {filtersOpen && <div className="border-t">
           <div className="flex flex-wrap items-center gap-2 px-3 py-2">
@@ -233,14 +233,14 @@ const GeographyManagementPage = () => {
         </div>}
       </section>
 
-        <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-6">
 
           {/* ── Mobile Team Routes ── */}
-          <div className="min-w-0 overflow-hidden rounded-lg border bg-white shadow">
-            <div className="bg-blue-50 px-4 py-3 border-b border-blue-100 font-semibold text-blue-800">
+          <div className="min-w-0 overflow-hidden rounded-lg border bg-white shadow-sm">
+            <div className="border-b border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800 sm:text-base">
               {t("mobileTeamRoutes")}
             </div>
-            <div className="max-h-[480px] overflow-y-auto">
+            <div className="max-h-[65vh] overflow-auto sm:max-h-[480px]">
             {routeList.loading ? <p className="px-4 py-6 text-center text-sm text-gray-500">{t("loadingGeography")}</p> : routeList.error ? (
               <p className="px-4 py-6 text-center text-sm text-red-600" role="alert">{routeList.error}</p>
             ) : routeGroups.length === 0 ? (
@@ -252,7 +252,7 @@ const GeographyManagementPage = () => {
                     <TeamHeading team={team} />
                     <span className="flex shrink-0 items-center gap-2 text-xs font-bold text-blue-700"><span className="rounded-full bg-blue-100 px-2 py-0.5" aria-label={`${items.length} ${t("geoItems")}`}>{items.length}</span>{expandedGroups.has(`route-${team?._id || "available"}`) ? t("geoHide") : t("geoShow")}</span>
                   </button>
-                  {expandedGroups.has(`route-${team?._id || "available"}`) && <div className="max-h-[400px] overflow-y-auto"><div className="overflow-x-auto">
+                  {expandedGroups.has(`route-${team?._id || "available"}`) && <div className="max-h-[400px] overflow-auto"><div className="overflow-x-auto overscroll-x-contain">
                   <table className="min-w-[760px] divide-y divide-gray-100">
                     <thead className="bg-gray-50">
                       <tr>
@@ -266,13 +266,13 @@ const GeographyManagementPage = () => {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {items.map((r) => (
-                        <tr key={r._id}>
+                        <tr key={r._id} onClick={() => setViewingItem({ type: "route", item: r, team })}>
                           <td className="px-3 py-2 text-sm font-medium text-blue-700">{t("geoDay", { day: r.campaignDay })}</td>
                           <td className="px-3 py-2 text-sm text-gray-500">{r.routeSequence}</td>
                           <td className="px-3 py-2 text-sm font-medium">{r.routeNo}</td>
                           <td className="px-3 py-2 text-sm">{r.routeName}</td>
-                          <td className="min-w-36 px-3 py-2"><ImageUploader compact label={`${t("route")} ${r.routeNo}`} currentImage={r.routeImage} uploadImage={(image, fileName) => imageService.uploadGeographyImage("route", r._id, image, fileName)} onUploaded={(image) => { dispatch(setRouteImage({ id: r._id, image })); routeList.refresh(); }} /></td>
-                          <td className="px-3 py-2 text-xs whitespace-nowrap"><button onClick={() => setViewingItem({ type: "route", item: r, team })} className="mr-2 text-blue-700">{t("view")}</button><button onClick={() => editRouteItem(r)} className="mr-2 text-blue-600">{t("edit")}</button>{r.team ? <button onClick={() => unassignRouteItem(r)} className="mr-2 text-amber-600">{t("geoUnassign")}</button> : <button onClick={() => openAssign("route", r)} className="mr-2 text-emerald-700">{t("geoAssign")}</button>}<button onClick={() => removeRoute(r)} className="text-red-600">{t("delete")}</button></td>
+                          <td className="min-w-36 px-3 py-2" onClick={(event) => event.stopPropagation()}><ImageUploader compact label={`${t("route")} ${r.routeNo}`} currentImage={r.routeImage} uploadImage={(image, fileName) => imageService.uploadGeographyImage("route", r._id, image, fileName)} onUploaded={(image) => { dispatch(setRouteImage({ id: r._id, image })); routeList.refresh(); }} /></td>
+                          <td className="px-3 py-2 text-xs whitespace-nowrap"><button onClick={(event) => { event.stopPropagation(); editRouteItem(r); }} className="inline-flex items-center gap-1 mr-2 text-blue-600"><ActionIcon name="edit" />{t("edit")}</button>{r.team ? <button onClick={(event) => { event.stopPropagation(); unassignRouteItem(r); }} className="inline-flex items-center gap-1 mr-2 text-amber-600"><ActionIcon name="unassign" />{t("geoUnassign")}</button> : <button onClick={(event) => { event.stopPropagation(); openAssign("route", r); }} className="inline-flex items-center gap-1 mr-2 text-emerald-700"><ActionIcon name="assign" />{t("geoAssign")}</button>}<button onClick={(event) => { event.stopPropagation(); removeRoute(r); }} className="inline-flex items-center gap-1 text-red-600"><ActionIcon name="delete" />{t("delete")}</button></td>
                         </tr>
                       ))}
                     </tbody>
@@ -283,14 +283,15 @@ const GeographyManagementPage = () => {
               ))
             )}
             </div>
+            <GeographyPagination query={routeQuery} setQuery={setRouteQuery} total={routeList.total} loading={routeList.loading} />
           </div>
 
           {/* ── Fixed & Transit Points ── */}
-          <div className="min-w-0 overflow-hidden rounded-lg border bg-white shadow">
-            <div className="bg-purple-50 px-4 py-3 border-b border-purple-100 font-semibold text-purple-800">
+          <div className="min-w-0 overflow-hidden rounded-lg border bg-white shadow-sm">
+            <div className="border-b border-purple-100 bg-purple-50 px-4 py-3 text-sm font-semibold text-purple-800 sm:text-base">
               {t("fixedTransitPoints")}
             </div>
-            <div className="max-h-[480px] overflow-y-auto">
+            <div className="max-h-[65vh] overflow-auto sm:max-h-[480px]">
             {pointList.loading ? <p className="px-4 py-6 text-center text-sm text-gray-500">{t("loadingGeography")}</p> : pointList.error ? (
               <p className="px-4 py-6 text-center text-sm text-red-600" role="alert">{pointList.error}</p>
             ) : pointGroups.length === 0 ? (
@@ -302,7 +303,7 @@ const GeographyManagementPage = () => {
                     <TeamHeading team={team} />
                     <span className="flex shrink-0 items-center gap-2 text-xs font-bold text-purple-700"><span className="rounded-full bg-purple-100 px-2 py-0.5" aria-label={`${items.length} ${t("geoItems")}`}>{items.length}</span>{expandedGroups.has(`point-${team?._id || "available"}`) ? t("geoHide") : t("geoShow")}</span>
                   </button>
-                  {expandedGroups.has(`point-${team?._id || "available"}`) && <div className="max-h-[400px] overflow-y-auto"><div className="overflow-x-auto">
+                  {expandedGroups.has(`point-${team?._id || "available"}`) && <div className="max-h-[400px] overflow-auto"><div className="overflow-x-auto overscroll-x-contain">
                   <table className="min-w-[760px] divide-y divide-gray-100">
                     <thead className="bg-gray-50">
                       <tr>
@@ -316,7 +317,7 @@ const GeographyManagementPage = () => {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {items.map((p) => (
-                        <tr key={p._id}>
+                        <tr key={p._id} onClick={() => setViewingItem({ type: "point", item: p, team })}>
                           <td className="px-3 py-2 text-sm font-medium text-purple-700">{t("geoDay", { day: p.campaignDay })}</td>
                           <td className="px-3 py-2 text-sm font-medium">{p.pointNo}</td>
                           <td className="px-3 py-2 text-sm">{p.pointName}</td>
@@ -331,8 +332,8 @@ const GeographyManagementPage = () => {
                               {t(`teamType${p.pointType}`)}
                             </span>
                           </td>
-                          <td className="min-w-36 px-3 py-2"><ImageUploader compact label={`${t("point")} ${p.pointNo}`} currentImage={p.pointImage} uploadImage={(image, fileName) => imageService.uploadGeographyImage("point", p._id, image, fileName)} onUploaded={(image) => { dispatch(setPointImage({ id: p._id, image })); pointList.refresh(); }} /></td>
-                          <td className="px-3 py-2 text-xs whitespace-nowrap"><button onClick={() => setViewingItem({ type: "point", item: p, team })} className="mr-2 text-blue-700">{t("view")}</button><button onClick={() => editPointItem(p)} className="mr-2 text-blue-600">{t("edit")}</button>{p.team ? <button onClick={() => unassignPointItem(p)} className="mr-2 text-amber-600">{t("geoUnassign")}</button> : <button onClick={() => openAssign("point", p)} className="mr-2 text-emerald-700">{t("geoAssign")}</button>}<button onClick={() => removePoint(p)} className="text-red-600">{t("delete")}</button></td>
+                          <td className="min-w-36 px-3 py-2" onClick={(event) => event.stopPropagation()}><ImageUploader compact label={`${t("point")} ${p.pointNo}`} currentImage={p.pointImage} uploadImage={(image, fileName) => imageService.uploadGeographyImage("point", p._id, image, fileName)} onUploaded={(image) => { dispatch(setPointImage({ id: p._id, image })); pointList.refresh(); }} /></td>
+                          <td className="px-3 py-2 text-xs whitespace-nowrap"><button onClick={(event) => { event.stopPropagation(); editPointItem(p); }} className="inline-flex items-center gap-1 mr-2 text-blue-600"><ActionIcon name="edit" />{t("edit")}</button>{p.team ? <button onClick={(event) => { event.stopPropagation(); unassignPointItem(p); }} className="inline-flex items-center gap-1 mr-2 text-amber-600"><ActionIcon name="unassign" />{t("geoUnassign")}</button> : <button onClick={(event) => { event.stopPropagation(); openAssign("point", p); }} className="inline-flex items-center gap-1 mr-2 text-emerald-700"><ActionIcon name="assign" />{t("geoAssign")}</button>}<button onClick={(event) => { event.stopPropagation(); removePoint(p); }} className="inline-flex items-center gap-1 text-red-600"><ActionIcon name="delete" />{t("delete")}</button></td>
                         </tr>
                       ))}
                     </tbody>
@@ -343,6 +344,7 @@ const GeographyManagementPage = () => {
               ))
             )}
             </div>
+            <GeographyPagination query={pointQuery} setQuery={setPointQuery} total={pointList.total} loading={pointList.loading} />
           </div>
         </div>
 
