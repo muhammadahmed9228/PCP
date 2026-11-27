@@ -1,9 +1,9 @@
 import ExcelJS from 'exceljs';
 
-export function createSheetKit({ sheetName, cols, colWidths, colWidth = 8.6, font = process.env.EXPORT_FONT || 'Urdu Typesetting', rtl = true }) {
+export function createSheetKit({ sheetName, cols, colWidths, colWidth = 8.6, font = process.env.EXPORT_FONT || 'Urdu Typesetting', rtl = true, fitToHeight = 0 }) {
   if (colWidths) cols = colWidths.length;
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(sheetName, { views: [{ rightToLeft: rtl, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: .3, right: .3, top: .3, bottom: .3, header: .3, footer: .3 } } });
+  const ws = wb.addWorksheet(sheetName, { views: [{ rightToLeft: rtl, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight, horizontalCentered: true, margins: { left: .3, right: .3, top: .3, bottom: .3, header: .3, footer: .3 } } });
   for (let c = 1; c <= cols; c++) ws.getColumn(c).width = colWidths ? colWidths[c - 1] : colWidth;
   const thin = { style: 'thin', color: { argb: 'FF000000' } };
   const medium = { style: 'medium', color: { argb: 'FF000000' } };

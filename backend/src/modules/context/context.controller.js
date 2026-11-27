@@ -22,7 +22,7 @@ export const getOperationalContext = asyncHandler(async (req, res) => {
                 uciId: _id,
                 campaign: activeCampaign || null,
                 assignments: []
-            }, "UCI context resolved")
+            }, "UCMO context resolved")
         );
     }
 

@@ -5,7 +5,7 @@ import { mapForm2B } from './form2b.mapper.js';
 import { drawForm2B } from './form2b.layout.js';
 
 export default {key:'form2b',async load({campaignId,campaignDay,form2bId,user}) {
-  if(user?.role !== 'UCI') throw new ApiError(403,'Only the owning UCI may export Form 2B.');
+  if(user?.role !== 'UCI') throw new ApiError(403,'Only the owning UCMO may export Form 2B.');
   if(form2bId && (typeof form2bId !== 'string' || !mongoose.isObjectIdOrHexString(form2bId))) throw new ApiError(400,'Invalid form2bId.');
   if(!form2bId && (typeof campaignId !== 'string' || !mongoose.isObjectIdOrHexString(campaignId) || !Number.isInteger(Number(campaignDay)) || Number(campaignDay)<1 || Number(campaignDay)>7)) throw new ApiError(400,'Valid campaignId and campaignDay are required.');
   const doc=await Form2B.findOne(form2bId ? {_id:form2bId} : {campaign:campaignId,campaignDay:Number(campaignDay),uci:user._id}).populate('reopenedBy','uciName').lean();

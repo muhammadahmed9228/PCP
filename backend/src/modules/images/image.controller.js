@@ -44,13 +44,13 @@ export const deleteImageAsset = async (fileId) => {
 };
 
 export const uploadUciProfileImage = asyncHandler(async (req, res) => {
-  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCI users can update their profile image");
+  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCMO users can update their profile image");
   const image = await replaceImage(req.user, "profileImage", req.body.image, req.body.fileName, `/pcp/uci/${req.user._id}/profile`);
   return res.status(200).json(new ApiResponse(200, image, "Profile image uploaded successfully"));
 });
 
 export const uploadAicProfileImage = asyncHandler(async (req, res) => {
-  if (req.user.role !== "UCI") throw new ApiError(403, "Only the registering UCI can update an AIC profile image");
+  if (req.user.role !== "UCI") throw new ApiError(403, "Only the registering UCMO can update an AIC profile image");
   const aic = await AIC.findOne({ _id: req.params.aicId, registeredBy: req.user._id });
   if (!aic) throw new ApiError(404, "AIC not found or unauthorized");
   const image = await replaceImage(aic, "profileImage", req.body.image, req.body.fileName, `/pcp/aics/${aic._id}/profile`);
@@ -58,7 +58,7 @@ export const uploadAicProfileImage = asyncHandler(async (req, res) => {
 });
 
 export const uploadUciImage = asyncHandler(async (req, res) => {
-  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCI users can upload a UC image");
+  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCMO users can upload a UC image");
   const image = await replaceImage(req.user, "ucImage", req.body.image, req.body.fileName, `/pcp/uci/${req.user._id}`);
   return res.status(200).json(new ApiResponse(200, image, "UC image uploaded successfully"));
 });

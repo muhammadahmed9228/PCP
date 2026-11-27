@@ -13,7 +13,7 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
 });
 
 export const updateCurrentProfile = asyncHandler(async (req, res) => {
-  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCI users can update their own profile");
+  if (req.user.role !== "UCI") throw new ApiError(403, "Only UCMO users can update their own profile");
   const allowedFields = ["uciNo", "uciName", "phoneNumber", "gender", "isGovtEmployee", "ucNumber", "ucName", "province", "district", "townTehsil"];
   allowedFields.forEach((field) => {
     if (req.body[field] !== undefined) req.user[field] = req.body[field];
@@ -43,7 +43,7 @@ export const registerUCI = asyncHandler(async (req, res) => {
   // Prevent duplicate UCI registration
   const existingUCI = await UCI.findOne({ username });
   if (existingUCI) {
-    throw new ApiError(409, "UCI with this CNIC already exists");
+    throw new ApiError(409, "UCMO with this CNIC already exists");
   }
 
   const profileImageAsset = profileImage
@@ -65,11 +65,11 @@ export const registerUCI = asyncHandler(async (req, res) => {
   const createdUCI = await UCI.findById(uci._id).select("-password -refreshToken");
 
   if (!createdUCI) {
-    throw new ApiError(500, "Something went wrong while registering the UCI");
+    throw new ApiError(500, "Something went wrong while registering the UCMO");
   }
 
   return res.status(201).json(
-    new ApiResponse(201, createdUCI, "UCI registered successfully")
+    new ApiResponse(201, createdUCI, "UCMO registered successfully")
   );
 });
 
@@ -123,7 +123,7 @@ export const loginUCI = asyncHandler(async (req, res) => {
             new ApiResponse(
                 200,
                 { user: loggedInUser, accessToken, refreshToken },
-                "UCI logged in successfully"
+                "UCMO logged in successfully"
             )
         );
 });
@@ -149,7 +149,7 @@ export const logoutUCI = asyncHandler(async (req, res) => {
         .status(200)
         .clearCookie("accessToken", options)
         .clearCookie("refreshToken", options)
-        .json(new ApiResponse(200, {}, "UCI logged out successfully"));
+        .json(new ApiResponse(200, {}, "UCMO logged out successfully"));
 });
 
 

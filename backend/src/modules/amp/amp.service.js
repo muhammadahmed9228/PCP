@@ -74,7 +74,7 @@ export const saveAMPDraft = async (areaId, aicId, payload) => {
     }
 
     const [uci, aic] = await Promise.all([UCI.findById(area.uci), AIC.findById(aicId)]);
-    if (!uci || !aic) throw new ApiError(404, "Assigned UCI or AIC not found.");
+    if (!uci || !aic) throw new ApiError(404, "Assigned UCMO or AIC not found.");
 
     const editable = Object.fromEntries(editableFields.filter(key => Object.hasOwn(payload, key)).map(key => [key, payload[key]]));
     if (Object.hasOwn(editable, "migrantMobileChildren") && (editable.migrantMobileChildren === "" || editable.migrantMobileChildren === undefined)) editable.migrantMobileChildren = null;

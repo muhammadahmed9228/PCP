@@ -147,7 +147,7 @@ export const generateOrUpdateForm2BDraft = async (campaignId, campaignDay, uciId
     }
 
     const uci = await withSession(UCI.findById(uciId), session);
-    if (!uci) throw new ApiError(404, "UCI profile not found.");
+    if (!uci) throw new ApiError(404, "UCMO profile not found.");
 
     // 2. If already Finalized, return locked document without overwriting
     let existingForm2B = await withSession(Form2B.findOne({ campaign: campaignId, uci: uciId, campaignDay }), session);

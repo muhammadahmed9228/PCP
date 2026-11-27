@@ -113,7 +113,7 @@ export const updateCampaignStatus = asyncHandler(async (req, res) => {
 
     if (status === "Completed") {
         if (req.user.role !== "UCI") {
-            throw new ApiError(403, "Only the UCI can complete a campaign.");
+            throw new ApiError(403, "Only the UCMO can complete a campaign.");
         }
         const completedCampaign = await completeCampaign(id, req.user._id);
         return res.status(200).json(new ApiResponse(200, completedCampaign, "Campaign completed and archived successfully"));

@@ -16,7 +16,7 @@ export const saveDraft = asyncHandler(async (req, res) => {
 export const finalize = asyncHandler(async (req, res) => {
     const { areaId } = req.params;
     const amp = await finalizeAMP(areaId, req.user._id);
-    return res.status(200).json(new ApiResponse(200, amp, "AMP submitted for UCI review"));
+    return res.status(200).json(new ApiResponse(200, amp, "AMP submitted for UCMO review"));
 });
 
 export const getAMP = asyncHandler(async (req, res) => {
