@@ -37,6 +37,14 @@ async function teamFixture(page, type, enabledDay = 1) {
 }
 
 for (const [type, path] of [["Mobile", "tally-sheet"], ["Fixed", "fixed-sheet"], ["Transit", "transit-sheet"]]) {
+  test(`${type} sheet fits a narrow phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await teamFixture(page, type);
+    await page.goto(`/dashboard/team/${path}`);
+    await expect(page.getByText("Day 1 is enabled", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save Draft", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  });
   test(`${type} automatically opens and saves only the enabled day`, async ({ page }) => {
     const state = await teamFixture(page, type);
     await page.goto(`/dashboard/team/${path}`);

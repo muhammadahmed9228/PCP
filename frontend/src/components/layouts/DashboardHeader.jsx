@@ -5,7 +5,7 @@ import LangToggle from "../../i18n/LangToggle";
 import { useTranslation } from "react-i18next";
 import ProfileAvatar from "../shared/ProfileAvatar";
 
-const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true, mobileCollapsible = false, hideLogoutOnMobile = false }) => {
+const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true, mobileCollapsible = false, hideLogoutOnMobile = false, sticky = true }) => {
   const { user } = useSelector((state) => state.auth);
   const context = useSelector((state) => state.context);
   const navigate = useNavigate();
@@ -60,7 +60,7 @@ const DashboardHeader = ({ accent = "teal", onLogout, showLanguageToggle = true,
       : [[t("cnic"), user?.username], [t("campaign"), campaignName], [t("area"), `${context.areaName || t("notAssigned")}${context.areaNo ? ` / ${context.areaNo}` : ""}`], [t("teamType"), user?.teamType ? t(`teamType${user.teamType}`) : null]];
 
   return (
-    <header className={`${accentStyles.header} sticky top-0 z-50 shadow-md`}>
+    <header className={`${accentStyles.header} ${sticky ? "sticky top-0 z-50" : "relative"} shadow-md`}>
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-6">
         <div className="min-w-0 space-y-2">
           <div className="flex items-center gap-3">

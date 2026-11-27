@@ -11,21 +11,24 @@ import Modal from "../../../components/shared/Modal";
 import "../../../i18n/i18n";
 
 const formatDate = date => date ? new Date(date).toLocaleString() : "—";
+const statusColor = status => status === "Approved" ? "bg-green-100 text-green-800" : status === "Reopened" ? "bg-amber-100 text-amber-900" : status === "Finalized" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700";
 
-const SectionReview = ({ section, previous, disabled, save }) => {
+const SectionReview = ({ section, title, previous, disabled, save }) => {
   const { t } = useTranslation();
   const [decision, setDecision] = useState(previous?.decision || "");
   const [comment, setComment] = useState(previous?.comment || "");
-  return <div className="rounded border border-gray-200 p-3 text-sm">
-    <div className="font-semibold">{t("ampSectionReviewLabel", { section })}</div>
-    <div className="mt-2 flex flex-wrap gap-3">
-      <label><input type="radio" name={`section-review-${section}`} checked={decision === "correct"} disabled={disabled} onChange={() => { setDecision("correct"); setComment(""); }} /> ✓ {t("ampSectionCorrect")}</label>
-      <label><input type="radio" name={`section-review-${section}`} checked={decision === "needsCorrection"} disabled={disabled} onChange={() => setDecision("needsCorrection")} /> ✕ {t("ampSectionCorrection")}</label>
+  return <div className="mb-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+    <h3 className="min-w-0 font-semibold text-slate-900">{title}</h3>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("ampSectionReviewLabel", { section })}>
+      <label className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-full border px-3 text-xs ${decision === "correct" ? "border-green-600 bg-green-100 text-green-800" : "border-slate-300 bg-white"}`}><input type="radio" name={`section-review-${section}`} checked={decision === "correct"} disabled={disabled} onChange={() => { setDecision("correct"); setComment(""); }} /> ✓ {t("ampSectionCorrect")}</label>
+      <label className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-full border px-3 text-xs ${decision === "needsCorrection" ? "border-amber-600 bg-amber-100 text-amber-900" : "border-slate-300 bg-white"}`}><input type="radio" name={`section-review-${section}`} checked={decision === "needsCorrection"} disabled={disabled} onChange={() => setDecision("needsCorrection")} /> ✕ {t("ampSectionCorrection")}</label>
+      <button type="button" disabled={disabled || !decision || (decision === "needsCorrection" && !comment.trim())} onClick={() => save(section, decision, comment)} className="min-h-11 rounded bg-teal-700 px-3 py-2 text-white disabled:opacity-50">{t("save", { defaultValue: "Save" })}</button>
+    </div>
     </div>
     {decision === "needsCorrection" && <label className="mt-2 block">{t("ampSectionComment")}
       <textarea value={comment} onChange={event => setComment(event.target.value)} disabled={disabled || decision !== "needsCorrection"} maxLength={500} rows={2} className="mt-1 block w-full rounded border p-2 disabled:bg-gray-100" />
     </label>}
-    <button type="button" disabled={disabled || !decision || (decision === "needsCorrection" && !comment.trim())} onClick={() => save(section, decision, comment)} className="mt-2 rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">{t("ampSaveSectionReview")}</button>
   </div>;
 };
 
@@ -163,9 +166,9 @@ const AmpReviewPage = () => {
   const selectedRow = rows.find(row => row.area._id === areaId);
   const assignmentMatches = selectedRow?.aic?._id && String(selectedRow.aic._id) === String(amp?.aic);
   const canReview = amp?.status === "Finalized" && selectedCampaign?.status === "Planning" && assignmentMatches;
-  const renderReview = section => {
+  const renderReview = (section, title) => {
     const previous = [...(amp?.sectionReviews || [])].reverse().find(item => item.section === section && item.submittedAt === amp.finalizedAt);
-    return <SectionReview key={`${section}-${amp?.__v}`} section={section} previous={previous} disabled={!canReview || busy} save={saveSection} />;
+    return <SectionReview key={`${section}-${amp?.__v}`} section={section} title={title} previous={previous} disabled={!canReview || busy} save={saveSection} />;
   };
   const tabs = [
     { name: t("ampSnapshotTab"), content: <AmpSnapshot data={amp} renderReview={renderReview} /> },
@@ -190,7 +193,14 @@ const AmpReviewPage = () => {
       </div>
 
       {campaignId && (
-        <div className="overflow-x-auto rounded-lg border bg-white shadow-sm">
+        <><div className="space-y-3 md:hidden">{rows.map(row => <article key={row.area._id} className="rounded-lg border bg-white p-4 shadow-sm">
+          <h3 className="font-semibold text-slate-900">{row.area.areaName} ({row.area.areaNo})</h3>
+          <p className="mt-2 text-sm text-slate-600">{t("assignedAic")}: {row.aic?.aicName || "—"}</p>
+          <p className="mt-2"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusColor(row.amp?.status)}`}>{row.amp ? t(`ampStatus${row.amp.status}`) : t("noDraftYet")}</span></p>
+          <p className="mt-2 text-sm text-slate-600">{t("ampReopenCount")}: {row.amp?.reopenCount || 0}</p>
+          <button type="button" disabled={!row.amp || busy} onClick={() => toggleArea(row.area._id)} aria-expanded={areaId === row.area._id} aria-controls={areaId === row.area._id ? "amp-review-detail" : undefined} className="mt-3 min-h-11 rounded border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 disabled:opacity-40">{areaId === row.area._id ? t("hide") : `${t("view")} AMP`}</button>
+        </article>)}{!loadingRows && rows.length === 0 && <p className="rounded border bg-white p-4 text-sm text-gray-500">{t("ampNoAreas")}</p>}{loadingRows && <p className="p-4 text-sm text-gray-500">{t("loadingAreas")}</p>}</div>
+        <div className="hidden overflow-x-auto rounded-lg border bg-white shadow-sm md:block">
           <table className="min-w-[720px] w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-600"><tr>
               <th className="px-4 py-3">{t("areaNo")}</th><th className="px-4 py-3">{t("areaName")}</th>
@@ -201,7 +211,7 @@ const AmpReviewPage = () => {
               {rows.map(row => <tr key={row.area._id}>
                 <td className="px-4 py-3">{row.area.areaNo}</td><td className="px-4 py-3">{row.area.areaName}</td>
                 <td className="px-4 py-3">{row.aic?.aicName || "—"}</td>
-                <td className="px-4 py-3">{row.amp ? t(`ampStatus${row.amp.status}`) : t("noDraftYet")}</td>
+                <td className="px-4 py-3"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusColor(row.amp?.status)}`}>{row.amp ? t(`ampStatus${row.amp.status}`) : t("noDraftYet")}</span></td>
                 <td className="px-4 py-3">{row.amp?.reopenCount || 0}</td>
                 <td className="px-4 py-3"><button type="button" disabled={!row.amp || busy} onClick={() => toggleArea(row.area._id)} aria-expanded={areaId === row.area._id} aria-controls={areaId === row.area._id ? "amp-review-detail" : undefined} className="font-medium text-blue-700 hover:underline disabled:text-gray-400 disabled:no-underline">{areaId === row.area._id ? t("hide") : t("view")}</button></td>
               </tr>)}
@@ -209,7 +219,7 @@ const AmpReviewPage = () => {
             </tbody>
           </table>
           {loadingRows && <p className="p-4 text-sm text-gray-500">{t("loadingAreas")}</p>}
-        </div>
+        </div></>
       )}
 
       {areaId && <div id="amp-review-detail">
@@ -223,26 +233,26 @@ const AmpReviewPage = () => {
               {amp.approvedAt && <p className="text-xs text-gray-500">{t("ampApprovedAt")}: {formatDate(amp.approvedAt)}</p>}
             </div>
             {canReview && <div className="flex gap-2">
-              <button type="button" disabled={busy} onClick={() => review("approve")} className="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">{t("ampApprove")}</button>
-              <button type="button" disabled={busy} onClick={() => setReopenOpen(true)} className="rounded border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50">{t("ampReopen")}</button>
+              <button type="button" disabled={busy} onClick={() => review("approve")} className="min-h-11 rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">{t("ampApprove")}</button>
+              <button type="button" disabled={busy} onClick={() => setReopenOpen(true)} className="min-h-11 rounded border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50">{t("ampReopen")}</button>
             </div>}
           </div>
           {amp && !assignmentMatches && <p className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900" role="alert">{t("ampAssignmentMismatch")}</p>}
-          <div className="flex gap-2 overflow-x-auto border-b px-5 pt-3">
-            {tabs.map((item, index) => <button type="button" key={item.name} onClick={() => setTab(index)} className={`whitespace-nowrap px-3 py-2 text-sm ${tab === index ? "border-b-2 border-blue-700 font-semibold text-blue-800" : "text-gray-600"}`}>{item.name}</button>)}
+          <div className="flex gap-2 overflow-x-auto whitespace-nowrap border-b px-3 py-2 sm:px-5">
+            {tabs.map((item, index) => <button type="button" key={item.name} onClick={() => setTab(index)} className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-sm ${tab === index ? "bg-teal-600 font-semibold text-white shadow-sm" : "bg-slate-100 text-gray-700"}`}>{item.name}</button>)}
           </div>
-          <div className="p-5">
+          <div className="min-w-0 p-3 sm:p-5 [&_fieldset_input]:min-w-0 [&_fieldset_select]:min-w-0 [&_fieldset>div]:rounded-lg [&_fieldset>div]:border [&_fieldset>div]:bg-slate-50 [&_fieldset>div]:p-3">
             <FormProvider {...methods}>{tabs[tab].content}</FormProvider>
           </div>
-          <div className="border-t p-5">
-            <h4 className="font-semibold text-gray-800">{t("ampReviewHistory")}</h4>
+          <details className="border-t p-5">
+            <summary className="cursor-pointer font-semibold text-gray-800">{t("ampReviewHistory")} ({amp.reviewHistory?.length || 0})</summary>
             {amp.reviewHistory?.length ? <ol className="mt-3 space-y-3">
               {amp.reviewHistory.map((event, index) => <li key={event._id || index} className="rounded border bg-gray-50 p-3 text-sm">
                 <div className="font-medium">{t(`ampStatus${event.action}`)} · {formatDate(event.at)} · {t("ampReviewedBy")}: {amp.uciName || String(event.reviewer)}</div>
                 {event.reason && <p className="mt-1 whitespace-pre-wrap break-words text-gray-700">{t("ampReopenReason")}: {event.reason}</p>}
               </li>)}
             </ol> : <p className="mt-2 text-sm text-gray-500">{t("ampNoReviewHistory")}</p>}
-          </div>
+          </details>
         </section>
       )}
       </div>}
@@ -253,8 +263,8 @@ const AmpReviewPage = () => {
           <textarea id="amp-reopen-reason" value={reason} onChange={event => setReason(event.target.value)} maxLength={500} required rows={4} className="w-full rounded-md border border-gray-300 p-3" placeholder={t("ampReopenPlaceholder")} />
           <p className="text-xs text-gray-500">{reason.length}/500</p>
           <div className="flex justify-end gap-2">
-            <button type="button" disabled={busy} onClick={() => { setReopenOpen(false); setReason(""); }} className="rounded border px-4 py-2">{t("cancel")}</button>
-            <button type="button" disabled={busy || !reason.trim()} onClick={() => review("reopen")} className="rounded bg-amber-700 px-4 py-2 font-medium text-white disabled:opacity-50">{t("ampConfirmReopen")}</button>
+            <button type="button" disabled={busy} onClick={() => { setReopenOpen(false); setReason(""); }} className="min-h-11 rounded border px-4 py-2">{t("cancel")}</button>
+            <button type="button" disabled={busy || !reason.trim()} onClick={() => review("reopen")} className="min-h-11 rounded bg-amber-700 px-4 py-2 font-medium text-white disabled:opacity-50">{t("ampConfirmReopen")}</button>
           </div>
         </div>
       </Modal>

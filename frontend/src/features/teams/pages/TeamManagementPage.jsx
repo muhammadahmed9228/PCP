@@ -71,14 +71,15 @@ const TeamManagementPage = () => {
 
   return (
     <div className="min-w-0 space-y-5 sm:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">{t("manageFieldTeams")}</h2>
-        <button onClick={openCreate} className="w-full rounded bg-green-600 px-4 py-2.5 text-sm text-white shadow hover:bg-green-700 sm:w-auto sm:text-base">
+      <div>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="min-w-0 text-xl font-bold text-gray-800 sm:text-2xl">{t("manageFieldTeams")}</h2>
+        <button onClick={openCreate} className="w-auto shrink-0 rounded bg-green-600 px-4 py-2.5 text-sm text-white shadow hover:bg-green-700 sm:text-base">
           + {t("registerNewTeam")}
         </button>
       </div>
 
-      <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="teams"
+      <div className="mt-3 text-start"><ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="teams"
         filters={[
           { key: "teamType", label: t("teamType"), options: [{ value: "all", label: t("teamAllTypes") }, ...["Mobile", "Fixed", "Transit"].map(value => ({ value, label: t(`teamType${value}`) }))] },
           { key: "leaderRoleType", label: t("teamLeaderRole"), options: [{ value: "all", label: t("teamAllRoles") }, { value: "LHW", label: "LHW" }, { value: "Volunteer", label: t("teamVolunteer") }] },
@@ -86,7 +87,8 @@ const TeamManagementPage = () => {
         ]}
         sorts={[{ value: "createdAt", label: t("teamRegistered") }, { value: "teamNo", label: t("teamNumber") },
           { value: "teamType", label: t("teamType") }, { value: "username", label: t("usernameCnic") },
-          { value: "leader.name", label: t("teamLeaderName") }, { value: "member.name", label: t("teamMemberName") }]} />
+          { value: "leader.name", label: t("teamLeaderName") }, { value: "member.name", label: t("teamMemberName") }]} /></div>
+      </div>
       {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {loading ? (
         <p>{t("loadingTeams")}</p>

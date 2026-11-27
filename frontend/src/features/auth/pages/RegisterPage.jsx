@@ -33,7 +33,7 @@ const RegisterPage = () => {
         ...(profileImage ? { profileImage: profileImage.data, profileImageFileName: profileImage.fileName } : {})
       };
       await authService.registerUCI(payload);
-      toast.success("UCI registered successfully. Please login.");
+      toast.success("UCMO registered successfully. Please login.");
       navigate("/login");
     } catch (error) {
       toast.error(error.response?.data?.message || "Registration failed");
@@ -59,8 +59,8 @@ const RegisterPage = () => {
       <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
         <div className="bg-slate-900 px-6 py-8 text-white sm:px-10">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">Polio Campaign Monitoring</p>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">UCI Registration</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Create account and enter union council details to get started.</p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">UCMO Registration</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">Union Council Medical Officer: create an account and enter union council details to get started.</p>
         </div>
         <div className="p-6 sm:p-10">
         
@@ -71,7 +71,7 @@ const RegisterPage = () => {
               <h3 className="border-b border-slate-200 pb-3 text-lg font-semibold text-slate-900">Personal Information</h3>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700">UCI Number</label>
+                <label className="block text-sm font-medium text-gray-700">UCMO Number</label>
                 <input
                   type="text"
                   placeholder="e.g. 01"
@@ -82,7 +82,7 @@ const RegisterPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">UCI Name</label>
+                <label className="block text-sm font-medium text-gray-700">UCMO Name</label>
                 <input
                   type="text"
                   placeholder="Enter your full name"

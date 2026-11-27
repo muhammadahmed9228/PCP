@@ -11,6 +11,8 @@ const CampaignHistoryPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const pageLabels = t("ucmoPageLabels", { returnObjects: true });
+  const ucmoLabel = (text) => pageLabels[text] || text;
   const { campaigns, loading } = useSelector((state) => state.campaigns);
   const { areas } = useSelector((state) => state.areas);
   const [selectedCampaign, setSelectedCampaign] = useState(null);
@@ -47,10 +49,10 @@ const CampaignHistoryPage = () => {
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50">
               <tr>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Campaign</th>
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{ucmoLabel("Campaign")}</th>
                 <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">SIA</th>
-                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Completed</th>
-                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Action</th>
+                <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{ucmoLabel("Completed")}</th>
+                <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">{ucmoLabel("Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -78,25 +80,23 @@ const CampaignHistoryPage = () => {
               <h3 className="text-xl font-bold text-slate-900">{selectedCampaign.campaignName}</h3>
               <p className="text-sm text-slate-500">{selectedCampaign.nameOfSIA}</p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">Completed / Read-only</span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{ucmoLabel("Completed / Read-only")}</span>
           </div>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><dt className="text-slate-500">Start date</dt><dd className="font-semibold text-slate-900">{new Date(selectedCampaign.startDate).toLocaleDateString()}</dd></div>
-            <div><dt className="text-slate-500">End date</dt><dd className="font-semibold text-slate-900">{new Date(selectedCampaign.endDate).toLocaleDateString()}</dd></div>
-            <div><dt className="text-slate-500">Completed</dt><dd className="font-semibold text-slate-900">{selectedCampaign.completedAt ? new Date(selectedCampaign.completedAt).toLocaleDateString() : "—"}</dd></div>
-            <div><dt className="text-slate-500">Areas</dt><dd className="font-semibold text-slate-900">{areas.length}</dd></div>
+            <div><dt className="text-slate-500">{ucmoLabel("Start date")}</dt><dd className="font-semibold text-slate-900">{new Date(selectedCampaign.startDate).toLocaleDateString()}</dd></div>
+            <div><dt className="text-slate-500">{ucmoLabel("End date")}</dt><dd className="font-semibold text-slate-900">{new Date(selectedCampaign.endDate).toLocaleDateString()}</dd></div>
+            <div><dt className="text-slate-500">{ucmoLabel("Completed")}</dt><dd className="font-semibold text-slate-900">{selectedCampaign.completedAt ? new Date(selectedCampaign.completedAt).toLocaleDateString() : "—"}</dd></div>
+            <div><dt className="text-slate-500">{ucmoLabel("Areas")}</dt><dd className="font-semibold text-slate-900">{areas.length}</dd></div>
           </dl>
           {selectedCampaign.campaignDescription && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{selectedCampaign.campaignDescription}</p>}
           <button
             type="button"
             onClick={() => navigate(`/dashboard/uci/form2b?campaign=${selectedCampaign._id}`)}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            View daily Form 2B records
-          </button>
+          >{ucmoLabel("View daily Form 2B records")}</button>
           {areas.length > 0 && (
             <div className="mt-5">
-              <h4 className="mb-2 font-semibold text-slate-900">Campaign areas</h4>
+              <h4 className="mb-2 font-semibold text-slate-900">{ucmoLabel("Campaign areas")}</h4>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {areas.map((area) => <div key={area._id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">{area.areaNo} — {area.areaName}</div>)}
               </div>

@@ -29,7 +29,7 @@ const SectionSchoolsAndOthers = () => {
           <p className="text-sm text-gray-500 italic p-2 bg-gray-50 rounded">{t("skipSchool")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm border">
+            <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
               <thead className="bg-gray-100">
                 <tr>
                   <th className="p-2 border">{t("sr")}</th>
@@ -52,7 +52,7 @@ const SectionSchoolsAndOthers = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         )}
       </div>

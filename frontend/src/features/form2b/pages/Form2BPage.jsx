@@ -35,6 +35,7 @@ const Form2BPage = () => {
     }
   }, [selectedCampaignId, selectedDay, dispatch]);
 
+  const steps = [t("f2bStepOverview"), t("f2bStepMobile"), t("f2bStepFixedTransit"), t("f2bStepInventory")];
   const isFinalized = data?.status === "Finalized";
   const visibleCampaigns = campaigns.filter((c) => c.status === "Active" || c.status === "Completed");
   const selectedCampaign = campaigns.find((campaign) => campaign._id === selectedCampaignId);
@@ -72,16 +73,16 @@ const Form2BPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center">
         <h2 className="text-2xl font-bold text-gray-800">
           {t("form2bTitle")}
         </h2>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
         <ExportExcelButton collectionName="form2b" campaignId={selectedCampaignId} campaignDay={selectedDay} disabled={!selectedCampaignId || !selectedDay} notFoundMessage={t('f2bExportNotFound', { day: selectedDay })} />
         {selectedCampaignId && selectedDay && !isFinalized && canEdit && (
           <button
             onClick={handleRefresh}
-            className="px-4 py-2 text-sm bg-gray-100 border rounded hover:bg-gray-200 font-medium"
+            className="min-h-[44px] px-4 py-2 text-sm bg-gray-100 border rounded hover:bg-gray-200 font-medium"
           >
             {t("resyncAicReports")}
           </button>
@@ -90,13 +91,13 @@ const Form2BPage = () => {
       </div>
 
       {/* Campaign & Day Selection Bar */}
-      <div className="bg-white p-4 rounded-lg shadow border flex flex-col sm:flex-row gap-4">
+      <div className="bg-white p-4 rounded-lg shadow border grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="flex-1">
           <label className="block text-sm font-medium text-gray-700">{t("campaign")}</label>
           <select
             value={selectedCampaignId}
             onChange={(e) => setSelectedCampaignId(e.target.value)}
-            className="mt-1 w-full px-3 py-2 border rounded"
+            className="mt-1 min-h-[44px] w-full px-3 py-2 border rounded"
           >
             <option value="">{t("selectCampaign")}</option>
             {visibleCampaigns.map((c) => (
@@ -107,12 +108,12 @@ const Form2BPage = () => {
           </select>
         </div>
 
-        <div className="w-full sm:w-48">
+        <div className="w-full">
           <label className="block text-sm font-medium text-gray-700">{t("campaignDay")}</label>
           <select
             value={selectedDay}
             onChange={(e) => setSelectedDay(e.target.value)}
-            className="mt-1 w-full px-3 py-2 border rounded"
+            className="mt-1 min-h-[44px] w-full px-3 py-2 border rounded"
           >
             <option value="">{t("selectDay")}</option>
             {[1, 2, 3, 4, 5, 6, 7].map((day) => <option key={day} value={day}>Day {day}</option>)}
@@ -151,77 +152,42 @@ const Form2BPage = () => {
             )}
           </div>
 
-          {/* Navigation Tabs */}
-          <div className="flex border-b bg-gray-50 overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => setActiveTab(1)}
-              className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${
-                activeTab === 1 ? "border-b-2 border-blue-600 text-blue-700" : "text-gray-500"
-              }`}
-            >
-              {t("form2bTab1")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab(2)}
-              className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${
-                activeTab === 2 ? "border-b-2 border-blue-600 text-blue-700" : "text-gray-500"
-              }`}
-            >
-              {t("form2bTab2")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab(3)}
-              className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${
-                activeTab === 3 ? "border-b-2 border-blue-600 text-blue-700" : "text-gray-500"
-              }`}
-            >
-              {t("form2bTab3")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab(4)}
-              className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${
-                activeTab === 4 ? "border-b-2 border-blue-600 text-blue-700" : "text-gray-500"
-              }`}
-            >
-              {t("form2bTab4")}
-            </button>
-          </div>
+          <nav className="border-b bg-slate-50 p-4 sm:p-6" aria-label={t("f2bStepNavigation")}>
+            <div className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold text-teal-900">
+              <span>{t("f2bStepProgress", { current: activeTab, total: steps.length, name: steps[activeTab - 1] })}</span><span>{activeTab * 25}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-teal-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={activeTab * 25} aria-label={t("f2bStepNavigation")}>
+              <div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${activeTab * 25}%` }} />
+            </div>
+            <div className="mt-4 hidden grid-cols-4 gap-2 md:grid">
+              {steps.map((step, index) => (
+                <button key={step} type="button" onClick={() => setActiveTab(index + 1)} aria-current={activeTab === index + 1 ? "step" : undefined}
+                  className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold ${activeTab === index + 1 ? "bg-teal-600 text-white shadow" : "bg-white text-slate-700 border border-slate-200 hover:bg-teal-50"}`}>
+                  <span className="me-2">{index + 1}.</span>{step}
+                </button>
+              ))}
+            </div>
+          </nav>
 
           {/* Tab Panels */}
-          <div className="p-6">
+          <div className="min-w-0 p-3 sm:p-6">
             {activeTab === 1 && <Form2BSnapshot data={data} />}
             {activeTab === 2 && <Form2BMobile data={data} onReopenForm2A={data.status === "Draft" ? handleReopenForm2A : undefined} />}
             {activeTab === 3 && <Form2BFixedTransit data={data} onReopenForm2A={data.status === "Draft" ? handleReopenForm2A : undefined} />}
             {activeTab === 4 && <Form2BInventory data={data} />}
           </div>
-
-          {/* Action Footer */}
-          <div className="p-6 bg-gray-50 border-t flex justify-end gap-4">
-            {!canEdit ? (
-              <span className="px-6 py-2 text-sm font-medium text-slate-600">
-                {isHistorical ? "Historical record — read-only" : "Select an active campaign to manage this report"}
-              </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-gray-50 p-4 sm:p-6">
+            <button type="button" onClick={() => setActiveTab((step) => step - 1)} disabled={activeTab === 1}
+              className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 disabled:opacity-50">{t("f2bPreviousStep")}</button>
+            {activeTab < steps.length ? (
+              <button type="button" onClick={() => setActiveTab((step) => step + 1)} className="min-h-[44px] rounded-lg bg-teal-700 px-5 py-2 font-semibold text-white hover:bg-teal-800">{t("f2bNextStep")}</button>
+            ) : !canEdit ? (
+              <span className="text-sm font-medium text-slate-600">{isHistorical ? "Historical record — read-only" : "Select an active campaign to manage this report"}</span>
             ) : isFinalized ? (
-              <button
-                type="button"
-                onClick={handleReopen}
-                className="px-6 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 font-medium"
-              >
-                {t("reopenForm2b")}
-              </button>
+              <button type="button" onClick={handleReopen} className="min-h-[44px] rounded-lg bg-orange-600 px-6 py-2 font-medium text-white hover:bg-orange-700">{t("reopenForm2b")}</button>
             ) : (
-              <button
-                type="button"
-                onClick={handleFinalize}
-                disabled={data.reportingSummary?.totalAicsReported === 0}
-                className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 font-medium"
-              >
-                {t("verifyFinalizeForm2b")}
-              </button>
+              <button type="button" onClick={handleFinalize} disabled={data.reportingSummary?.totalAicsReported === 0}
+                className="min-h-[44px] w-full rounded-lg bg-green-600 px-6 py-3 text-lg font-semibold text-white shadow-md hover:bg-green-700 disabled:opacity-50 md:w-auto">{t("verifyFinalizeForm2b")}</button>
             )}
           </div>
         </div>

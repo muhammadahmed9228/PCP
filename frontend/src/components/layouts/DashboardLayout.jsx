@@ -50,8 +50,8 @@ const DashboardLayout = () => {
         }`}
       >
         <div className="p-5 border-b">
-          <h1 className="text-xl font-bold">UCI Portal</h1>
-          <p className="text-xs text-gray-500 mt-1">{user?.uciName || role}</p>
+          <h1 className="text-xl font-bold">UCMO Portal</h1>
+          <p className="text-xs text-gray-500 mt-1">{user?.uciName || (role === "UCI" ? "UCMO" : role)}</p>
         </div>
 
         <nav className="p-4 space-y-1">

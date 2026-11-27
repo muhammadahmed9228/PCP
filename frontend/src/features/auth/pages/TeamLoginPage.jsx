@@ -40,7 +40,7 @@ const TeamLoginPage = () => {
           </button>
         </form>
         
-        <Link to="/login" className="mt-6 inline-block text-sm font-medium text-teal-700 hover:text-teal-900">Back to UCI / AIC login</Link>
+        <Link to="/login" className="mt-6 inline-block text-sm font-medium text-teal-700 hover:text-teal-900">Back to UCMO / AIC login</Link>
         </div>
       </div>
       {/* Temporary testing credentials */}

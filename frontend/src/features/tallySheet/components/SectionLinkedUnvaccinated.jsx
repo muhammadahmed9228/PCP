@@ -57,7 +57,7 @@ const SectionLinkedUnvaccinated = () => {
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm border">
+            <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
               <thead className="bg-red-50">
                 <tr>
                   <th className="p-2 border">{t("houseNo")}</th>
@@ -164,7 +164,7 @@ const SectionLinkedUnvaccinated = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </div>
       )}
@@ -192,7 +192,7 @@ const SectionLinkedUnvaccinated = () => {
               + {t("addGuestRecord")}
             </button>
           </div>
-          <table className="min-w-full text-sm border">
+          <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
             <thead className="bg-orange-50">
               <tr>
                 <th className="p-2 border">{t("houseDropdown")}</th>
@@ -233,7 +233,7 @@ const SectionLinkedUnvaccinated = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

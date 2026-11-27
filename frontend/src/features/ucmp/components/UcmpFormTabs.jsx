@@ -1,65 +1,65 @@
-import React from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 // Tab 1: Sections 1-5 (Admin & Pre-campaign)
 export const TabAdminPrep = ({ user, campaign }) => {
+  const { t } = useTranslation();
+  const ucmpLabels = t("ucmpLabels", { returnObjects: true });
+  const label = (text) => ucmpLabels[text] || text;
   const { register } = useFormContext();
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">
-        Section 1 & 2: Auto-Populated Information
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 1 & 2: Auto-Populated Information")}<span className="ml-2 rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{label("Read only")}</span>
       </h3>
       
       {/* Section 1 */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md border">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-md border">
         <div>
           <label className="block text-xs font-semibold text-gray-500 uppercase">SIA</label>
           <div className="mt-1 text-sm text-gray-900">{campaign?.nameOfSIA || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">UCI Charge Name</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("UCMO Name")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.uciName || user?.username || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">UCI Phone No.</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("UCMO Phone No.")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.phoneNumber || "N/A"}</div>
         </div>
       </div>
 
       {/* Section 2 */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 bg-gray-50 p-4 rounded-md border mt-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-md border mt-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">Campaign Name</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("Campaign Name")}</label>
           <div className="mt-1 text-sm text-gray-900">{campaign?.campaignName || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">District / Agency</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("District / Agency")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.district || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">Tehsil / Town</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("Tehsil / Town")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.townTehsil || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">UC Name</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("UC Name")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.ucName || "N/A"}</div>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase">UC Number</label>
+          <label className="block text-xs font-semibold text-gray-500 uppercase">{label("UC Number")}</label>
           <div className="mt-1 text-sm text-gray-900">{user?.ucNumber || "N/A"}</div>
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 3: Administration
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 3: Administration")}</h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            UC Secretary Name
-          </label>
+          <label className="block text-sm text-gray-700">{label("UC Secretary Name")}</label>
           <input
             type="text"
             {...register("ucSecretary")}
@@ -67,9 +67,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            UC Secretary Phone
-          </label>
+          <label className="block text-sm text-gray-700">{label("UC Secretary Phone")}</label>
           <input
             type="text"
             {...register("ucSecretaryPhoneNo")}
@@ -77,7 +75,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Vaccinator Name</label>
+          <label className="block text-sm text-gray-700">{label("Vaccinator Name")}</label>
           <input
             type="text"
             {...register("vaccinatorName")}
@@ -86,12 +84,12 @@ export const TabAdminPrep = ({ user, campaign }) => {
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 4: AIC Stats
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 4: AIC Stats")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">Total AICs</label>
+          <label className="block text-sm text-gray-700">{label("Total AICs")}</label>
           <input
             type="number"
             {...register("totalAICs")}
@@ -99,7 +97,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Female AICs</label>
+          <label className="block text-sm text-gray-700">{label("Female AICs")}</label>
           <input
             type="number"
             {...register("totalFemaleAICs")}
@@ -107,7 +105,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Govt AICs</label>
+          <label className="block text-sm text-gray-700">{label("Govt AICs")}</label>
           <input
             type="number"
             {...register("totalGovtAICs")}
@@ -115,9 +113,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            AICs (2+ Campaigns)
-          </label>
+          <label className="block text-sm text-gray-700">{label("AICs (2+ Campaigns)")}</label>
           <input
             type="number"
             {...register("aicsPastTwoCampaigns")}
@@ -127,6 +123,7 @@ export const TabAdminPrep = ({ user, campaign }) => {
       </div>
 
       {/* Add Section 5 fields here following the same grid pattern */}
+      </section>
     </div>
   );
 };
@@ -135,6 +132,8 @@ export const TabAdminPrep = ({ user, campaign }) => {
 export const TabPopulationsTeams = () => {
   const { register, watch } = useFormContext();
   const { t } = useTranslation();
+  const ucmpLabels = t("ucmpLabels", { returnObjects: true });
+  const label = (text) => ucmpLabels[text] || text;
 
   // Dynamic client-side calculation preview (backend remains authoritative[span_1](start_span)[span_1](end_span))
   const b = Number(watch("totalUnder1Year")) || 0;
@@ -147,12 +146,11 @@ export const TabPopulationsTeams = () => {
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">
-        Section 6: Current Campaign Planning
-      </h3>
-      <div className="grid grid-cols-2 gap-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 6: Current Campaign Planning")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="text-sm text-gray-700">a) Total Households</label>
+          <label className="text-sm text-gray-700">{label("a) Total Households")}</label>
           <input
             type="number"
             {...register("currentCampaignTotalHH")}
@@ -160,7 +158,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">b) Under 1 Year</label>
+          <label className="text-sm text-gray-700">{label("b) Under 1 Year")}</label>
           <input
             type="number"
             {...register("totalUnder1Year")}
@@ -168,7 +166,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">c) Below 5 Years</label>
+          <label className="text-sm text-gray-700">{label("c) Below 5 Years")}</label>
           <input
             type="number"
             {...register("totalBelow5Years")}
@@ -176,7 +174,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">d) Household Children</label>
+          <label className="text-sm text-gray-700">{label("d) Household Children")}</label>
           <input
             type="number"
             {...register("totalHHChildren")}
@@ -184,9 +182,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">
-            e) School/Madrasa Children
-          </label>
+          <label className="text-sm text-gray-700">{label("e) School/Madrasa Children")}</label>
           <input
             type="number"
             {...register("totalSchoolMadrasaChildren")}
@@ -194,9 +190,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">
-            f) Fixed Point Children
-          </label>
+          <label className="text-sm text-gray-700">{label("f) Fixed Point Children")}</label>
           <input
             type="number"
             {...register("expectedFixedPointChildren")}
@@ -204,9 +198,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">
-            g) Transit Point Children
-          </label>
+          <label className="text-sm text-gray-700">{label("g) Transit Point Children")}</label>
           <input
             type="number"
             {...register("expectedTransitPointChildren")}
@@ -214,20 +206,18 @@ export const TabPopulationsTeams = () => {
           />
         </div>
 
-        <div className="col-span-2 bg-gray-50 p-3 rounded flex justify-between items-center border">
-          <span className="font-medium text-gray-700">
-            h) Total (Calculated Preview):
-          </span>
+        <div className="col-span-full bg-teal-50 p-4 rounded-lg flex flex-wrap justify-between items-center gap-2 border border-teal-200">
+          <span className="font-medium text-gray-700">{label("h) Total (Calculated Preview):")}</span>
           <span className="text-lg font-bold text-blue-600">{h}</span>
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 7: Teams
-      </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 7: Teams")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="text-sm text-gray-700">Total Mobile</label>
+          <label className="text-sm text-gray-700">{label("Total Mobile")}</label>
           <input
             type="number"
             {...register("totalMobileTeams")}
@@ -235,7 +225,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">Total Fixed</label>
+          <label className="text-sm text-gray-700">{label("Total Fixed")}</label>
           <input
             type="number"
             {...register("totalFixedTeams")}
@@ -243,7 +233,7 @@ export const TabPopulationsTeams = () => {
           />
         </div>
         <div>
-          <label className="text-sm text-gray-700">Total Transit</label>
+          <label className="text-sm text-gray-700">{label("Total Transit")}</label>
           <input
             type="number"
             {...register("totalTransitTeams")}
@@ -257,24 +247,25 @@ export const TabPopulationsTeams = () => {
           </div>
         ))}
       </div>
+      </section>
     </div>
   );
 };
 
 // Tab 3: TabLogistics (Sec 8-11)
 export const TabLogistics = () => {
+  const { t } = useTranslation();
+  const ucmpLabels = t("ucmpLabels", { returnObjects: true });
+  const label = (text) => ucmpLabels[text] || text;
   const { register } = useFormContext();
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">
-        Section 8: Capsules
-      </h3>
-      <div className="grid grid-cols-2 gap-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 8: Capsules")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Vitamin A Red Capsules
-          </label>
+          <label className="block text-sm text-gray-700">{label("Vitamin A Red Capsules")}</label>
           <input
             type="number"
             {...register("vitaminARed")}
@@ -282,9 +273,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Vitamin A Blue Capsules
-          </label>
+          <label className="block text-sm text-gray-700">{label("Vitamin A Blue Capsules")}</label>
           <input
             type="number"
             {...register("vitaminABlue")}
@@ -293,14 +282,12 @@ export const TabLogistics = () => {
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 9: Vaccines & Logistics
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 9: Vaccines & Logistics")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Vaccine Doses
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Vaccine Doses")}</label>
           <input
             type="number"
             {...register("totalVaccineDoses")}
@@ -308,9 +295,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Tallysheets
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Tallysheets")}</label>
           <input
             type="number"
             {...register("totalTallysheets")}
@@ -318,9 +303,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Chalk Boxes
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Chalk Boxes")}</label>
           <input
             type="number"
             {...register("totalChalkBoxes")}
@@ -328,7 +311,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Markers</label>
+          <label className="block text-sm text-gray-700">{label("Markers")}</label>
           <input
             type="number"
             {...register("markers")}
@@ -336,7 +319,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Plastic Bags</label>
+          <label className="block text-sm text-gray-700">{label("Plastic Bags")}</label>
           <input
             type="number"
             {...register("plasticBags")}
@@ -344,7 +327,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Pens</label>
+          <label className="block text-sm text-gray-700">{label("Pens")}</label>
           <input
             type="number"
             {...register("pens")}
@@ -352,9 +335,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Badge Cards (DDM)
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Badge Cards (DDM)")}</label>
           <input
             type="number"
             {...register("totalBadgeCards")}
@@ -363,14 +344,12 @@ export const TabLogistics = () => {
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 10: Mobile Teams Attributes
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 10: Mobile Teams Attributes")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Teams w/ Govt Person
-          </label>
+          <label className="block text-sm text-gray-700">{label("Teams w/ Govt Person")}</label>
           <input
             type="number"
             {...register("mobileGovtPerson")}
@@ -378,9 +357,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Teams w/ Female Member
-          </label>
+          <label className="block text-sm text-gray-700">{label("Teams w/ Female Member")}</label>
           <input
             type="number"
             {...register("mobileFemaleMember")}
@@ -388,9 +365,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Teams w/ Local Person
-          </label>
+          <label className="block text-sm text-gray-700">{label("Teams w/ Local Person")}</label>
           <input
             type="number"
             {...register("mobileLocalPerson")}
@@ -398,9 +373,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            High Attention (HRMP) Total
-          </label>
+          <label className="block text-sm text-gray-700">{label("High Attention (HRMP) Total")}</label>
           <input
             type="number"
             {...register("highAttentionHRMPTotal")}
@@ -408,26 +381,24 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Both Members Adult?
-          </label>
+          <label className="block text-sm text-gray-700">{label("Both Members Adult?")}</label>
           <select
             {...register("bothAdults")}
             className="mt-1 w-full px-3 py-2 border rounded-md bg-white"
           >
-            <option value="">Select</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
+            <option value="">{label("Select")}</option>
+            <option value="true">{label("Yes")}</option>
+            <option value="false">{label("No")}</option>
           </select>
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 11: Vials
-      </h3>
-      <div className="grid grid-cols-2 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 11: Vials")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">Vaccine Vial</label>
+          <label className="block text-sm text-gray-700">{label("Vaccine Vial")}</label>
           <input
             type="number"
             {...register("vaccineVial")}
@@ -435,7 +406,7 @@ export const TabLogistics = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Dropper</label>
+          <label className="block text-sm text-gray-700">{label("Dropper")}</label>
           <input
             type="number"
             {...register("dropper")}
@@ -443,24 +414,25 @@ export const TabLogistics = () => {
           />
         </div>
       </div>
+      </section>
     </div>
   );
 };
 
 // Tab 4: TabSocial (Sec 12-14)
 export const TabSocial = () => {
+  const { t } = useTranslation();
+  const ucmpLabels = t("ucmpLabels", { returnObjects: true });
+  const label = (text) => ucmpLabels[text] || text;
   const { register } = useFormContext();
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">
-        Section 12: Social Mobilization
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 12: Social Mobilization")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Refusal Houses Children
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Refusal Houses Children")}</label>
           <input
             type="number"
             {...register("totalRefusalChildren")}
@@ -468,7 +440,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Total Madrasas</label>
+          <label className="block text-sm text-gray-700">{label("Total Madrasas")}</label>
           <input
             type="number"
             {...register("totalMadrasas")}
@@ -476,7 +448,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">Total Mosques</label>
+          <label className="block text-sm text-gray-700">{label("Total Mosques")}</label>
           <input
             type="number"
             {...register("totalMosques")}
@@ -484,9 +456,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            High/Higher Secondary Schools
-          </label>
+          <label className="block text-sm text-gray-700">{label("High/Higher Secondary Schools")}</label>
           <input
             type="number"
             {...register("totalHighSchools")}
@@ -494,9 +464,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Schools/Madrasas (Below 5y)
-          </label>
+          <label className="block text-sm text-gray-700">{label("Schools/Madrasas (Below 5y)")}</label>
           <input
             type="number"
             {...register("totalSchoolsMadrasasBelow5")}
@@ -505,14 +473,12 @@ export const TabSocial = () => {
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 13: Left in Past Campaign
-      </h3>
-      <div className="grid grid-cols-2 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 13: Left in Past Campaign")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Unvaccinated Last Campaign
-          </label>
+          <label className="block text-sm text-gray-700">{label("Unvaccinated Last Campaign")}</label>
           <input
             type="number"
             {...register("unvaccinatedLastCampaign")}
@@ -520,9 +486,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Unvaccinated (2+ Campaigns)
-          </label>
+          <label className="block text-sm text-gray-700">{label("Unvaccinated (2+ Campaigns)")}</label>
           <input
             type="number"
             {...register("unvaccinatedPastTwoCampaigns")}
@@ -531,14 +495,12 @@ export const TabSocial = () => {
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">
-        Section 14: Under-dose Records
-      </h3>
-      <div className="grid grid-cols-2 gap-4">
+      </section>
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 14: Under-dose Records")}</h3>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
-          <label className="block text-sm text-gray-700">
-            Total Under-dose Children
-          </label>
+          <label className="block text-sm text-gray-700">{label("Total Under-dose Children")}</label>
           <input
             type="number"
             {...register("totalUnderDoseChildren")}
@@ -546,9 +508,7 @@ export const TabSocial = () => {
           />
         </div>
         <div>
-          <label className="block text-sm text-gray-700">
-            Protected After Last Campaign
-          </label>
+          <label className="block text-sm text-gray-700">{label("Protected After Last Campaign")}</label>
           <input
             type="number"
             {...register("protectedVaccinationsAfterLast")}
@@ -556,6 +516,7 @@ export const TabSocial = () => {
           />
         </div>
       </div>
+      </section>
     </div>
   );
 };

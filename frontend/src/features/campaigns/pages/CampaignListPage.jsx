@@ -18,6 +18,8 @@ const CampaignListPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const pageLabels = t("ucmoPageLabels", { returnObjects: true });
+  const ucmoLabel = (text) => pageLabels[text] || text;
   const [query, setQuery] = useState({ page: 1, limit: 10, search: "", status: "current", sort: "createdAt", order: "desc" });
   const { items: currentCampaigns, total, loading, error, refresh } = useServerList(campaignService.listCampaigns, query);
 
@@ -125,7 +127,7 @@ const CampaignListPage = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
         <div>
           <h2 className="text-2xl font-bold text-gray-800">{t("campaigns")}</h2>
           <p className="text-sm text-gray-500 mt-1">
@@ -134,13 +136,13 @@ const CampaignListPage = () => {
         </div>
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2.5 rounded-md shadow hover:bg-blue-700 font-medium text-sm flex items-center gap-2 transition"
+          className="w-full justify-center md:w-auto bg-blue-600 text-white px-4 py-2.5 rounded-md shadow hover:bg-blue-700 font-medium text-sm flex items-center gap-2 transition"
         >
-          <span className="text-lg leading-none">+</span> New Campaign
+          <span className="text-lg leading-none">+</span> {t("newCampaign")}
           </button>
       </div>
 
-      <ServerListControls separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns"
+      <ServerListControls mobileSearch separatePagination query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns"
         filters={[{ key: "status", label: "Status", options: [
           { value: "current", label: "Current (exclude completed)" }, { value: "all", label: "All statuses" },
           ...["Planning", "Active", "Paused", "Cancelled", "Completed"].map(value => ({ value, label: value }))
@@ -152,7 +154,14 @@ const CampaignListPage = () => {
       {loading && currentCampaigns.length === 0 ? (
         <p className="text-gray-500 p-4">{t("loadingCampaigns")}</p>
       ) : (
-        <div className="max-w-full overflow-x-auto rounded-lg border border-gray-200 bg-white shadow" role="region" aria-label="Campaigns table" tabIndex={0}>
+        <><div className="space-y-3 md:hidden">
+          {currentCampaigns.map(campaign => <article key={campaign._id} className="rounded-lg border bg-white p-4 shadow-sm">
+            <button type="button" onClick={() => handleViewClick(campaign)} className="w-full text-start"><span className="block font-semibold text-gray-900">{campaign.campaignName}</span>{campaign.campaignDescription && <span className="mt-1 block text-sm text-gray-500">{campaign.campaignDescription}</span>}</button>
+            <dl className="mt-3 space-y-2 text-sm"><div><dt className="text-gray-500">{t("sia")}</dt><dd>{campaign.nameOfSIA || "—"}</dd></div><div><dt className="text-gray-500">{t("dates")}</dt><dd>{new Date(campaign.startDate).toLocaleDateString()} – {new Date(campaign.endDate).toLocaleDateString()}</dd></div><div><dt className="text-gray-500">{t("status")}</dt><dd className="mt-1"><span className={getStatusBadge(campaign.status)}>{ucmoLabel(campaign.status)}</span></dd></div></dl>
+            <div className="mt-4 flex flex-wrap gap-2 border-t pt-3"><button type="button" onClick={() => handleEditClick(campaign)} disabled={campaign.status === "Completed"} className="min-h-[44px] rounded px-3 py-2 text-blue-700 disabled:opacity-40">{t("edit")}</button><button type="button" onClick={() => handleDeleteClick(campaign)} disabled={campaign.status === "Active" || campaign.status === "Completed"} className="min-h-[44px] rounded px-3 py-2 text-red-700 disabled:opacity-40">{t("delete")}</button>{campaign.status === "Active" && <button type="button" onClick={() => handleCompleteClick(campaign)} className="min-h-[44px] rounded px-3 py-2 text-green-700">{t("complete")}</button>}</div>
+          </article>)}
+          {!currentCampaigns.length && <p className="rounded border bg-white p-6 text-center text-sm text-gray-500">{t("noCampaignsFound")}</p>}
+        </div><div className="hidden max-w-full overflow-x-auto rounded-lg border border-gray-200 bg-white shadow md:block" role="region" aria-label="Campaigns table" tabIndex={0}>
           <table className="min-w-[1100px] w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -177,7 +186,7 @@ const CampaignListPage = () => {
                     {new Date(campaign.startDate).toLocaleDateString()} – {new Date(campaign.endDate).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={getStatusBadge(campaign.status)}>{campaign.status}</span>
+                    <span className={getStatusBadge(campaign.status)}>{ucmoLabel(campaign.status)}</span>
                   </td>
                   <td className="min-w-52 bg-gray-100 px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2 lg:sticky lg:right-0 lg:shadow-[-8px_0_12px_-10px_#64748b]">
                     {/* Quick Edit */}
@@ -185,7 +194,7 @@ const CampaignListPage = () => {
                       onClick={(event) => { event.stopPropagation(); handleEditClick(campaign); }}
                       disabled={campaign.status === "Completed"}
                       className="px-2.5 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md text-xs font-medium transition disabled:opacity-40"
-                      title="Edit Campaign"
+                      title={ucmoLabel("Edit Campaign")}
                     >
                       <span className="inline-flex items-center gap-1"><ActionIcon name="edit" />{t("edit")}</span>
                     </button>
@@ -194,7 +203,7 @@ const CampaignListPage = () => {
                       onClick={(event) => { event.stopPropagation(); handleDeleteClick(campaign); }}
                       disabled={campaign.status === "Active" || campaign.status === "Completed"}
                       className="px-2.5 py-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md text-xs font-medium transition disabled:opacity-40"
-                      title="Delete Campaign"
+                      title={ucmoLabel("Delete Campaign")}
                     >
                       <span className="inline-flex items-center gap-1"><ActionIcon name="delete" />{t("delete")}</span>
                     </button>
@@ -202,7 +211,7 @@ const CampaignListPage = () => {
                       <button
                         onClick={(event) => { event.stopPropagation(); handleCompleteClick(campaign); }}
                         className="px-2.5 py-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-md text-xs font-medium transition"
-                        title="Complete and archive campaign"
+                        title={ucmoLabel("Complete and archive campaign")}
                       >
                         {t("complete")}
                       </button>
@@ -219,10 +228,10 @@ const CampaignListPage = () => {
               )}
             </tbody>
           </table>
-        </div>
+        </div></>
       )}
 
-      <ServerListPagination query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns" />
+      <ServerListPagination mobileCentered query={query} setQuery={setQuery} total={total} loading={loading} label="campaigns" />
 
       {/* Campaign Management Hub Modal */}
       {selectedCampaign && (
@@ -231,26 +240,24 @@ const CampaignListPage = () => {
             {/* Overview Card */}
             <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs uppercase font-bold text-gray-500">Campaign Details</span>
-                <span className={getStatusBadge(selectedCampaign.status)}>{selectedCampaign.status}</span>
+                <span className="text-xs uppercase font-bold text-gray-500">{ucmoLabel("Campaign Details")}</span>
+                <span className={getStatusBadge(selectedCampaign.status)}>{ucmoLabel(selectedCampaign.status)}</span>
               </div>
-              <p className="text-sm text-gray-700"><strong>Name of SIA:</strong> {selectedCampaign.nameOfSIA}</p>
+              <p className="text-sm text-gray-700"><strong>{ucmoLabel("Name of SIA:")}</strong> {selectedCampaign.nameOfSIA}</p>
               <p className="text-sm text-gray-700">
-                <strong>Duration:</strong> {new Date(selectedCampaign.startDate).toLocaleDateString()} to {new Date(selectedCampaign.endDate).toLocaleDateString()}
+                <strong>{ucmoLabel("Duration:")}</strong> {new Date(selectedCampaign.startDate).toLocaleDateString()} to {new Date(selectedCampaign.endDate).toLocaleDateString()}
               </p>
               {selectedCampaign.campaignDescription && (
                 <p className="text-xs text-gray-600 pt-1 border-t">{selectedCampaign.campaignDescription}</p>
               )}
               <div className="pt-2 flex items-center gap-3 text-xs text-gray-600">
-                <span>Assigned AICs: <strong className="text-gray-800">{selectedCampaign.aics?.length || 0}</strong></span>
+                <span>{ucmoLabel("Assigned AICs:")}<strong className="text-gray-800">{selectedCampaign.aics?.length || 0}</strong></span>
               </div>
             </div>
 
             {/* Hub Quick Action Links */}
             <div>
-              <h4 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">
-                Campaign Operations & Planning Workflows
-              </h4>
+              <h4 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">{ucmoLabel("Campaign Operations & Planning Workflows")}</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -260,8 +267,8 @@ const CampaignListPage = () => {
                   }}
                   className="p-3 text-left bg-white border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-lg shadow-sm transition group"
                 >
-                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">👥 Assign & Manage AICs</div>
-                  <div className="text-xs text-gray-500 mt-1">Register AICs and associate them with this campaign</div>
+                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">{ucmoLabel("👥 Assign & Manage AICs")}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ucmoLabel("Register AICs and associate them with this campaign")}</div>
                 </button>
 
                 <button
@@ -272,8 +279,8 @@ const CampaignListPage = () => {
                   }}
                   className="p-3 text-left bg-white border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-lg shadow-sm transition group"
                 >
-                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">🗺️ Divide UC into Areas</div>
-                  <div className="text-xs text-gray-500 mt-1">Assign partitioned UC areas to designated AICs</div>
+                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">{ucmoLabel("🗺️ Divide UC into Areas")}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ucmoLabel("Assign partitioned UC areas to designated AICs")}</div>
                 </button>
 
                 <button
@@ -284,8 +291,8 @@ const CampaignListPage = () => {
                   }}
                   className="p-3 text-left bg-white border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-lg shadow-sm transition group"
                 >
-                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">📋 UC Micro Plan (UCMP)</div>
-                  <div className="text-xs text-gray-500 mt-1">Create, edit draft, and finalize the UC micro plan</div>
+                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">{ucmoLabel("📋 UC Micro Plan (UCMP)")}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ucmoLabel("Create, edit draft, and finalize the UC micro plan")}</div>
                 </button>
 
                 <button
@@ -296,8 +303,8 @@ const CampaignListPage = () => {
                   }}
                   className="p-3 text-left bg-white border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-lg shadow-sm transition group"
                 >
-                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">🚀 Campaign Activation</div>
-                  <div className="text-xs text-gray-500 mt-1">Verify checklist & transition campaign from Planning to Active</div>
+                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">{ucmoLabel("🚀 Campaign Activation")}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ucmoLabel("Verify checklist & transition campaign from Planning to Active")}</div>
                 </button>
 
                 <button
@@ -308,8 +315,8 @@ const CampaignListPage = () => {
                   }}
                   className="p-3 text-left bg-white border border-gray-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-lg shadow-sm transition group sm:col-span-2"
                 >
-                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">📊 Form 2B Aggregation & Review</div>
-                  <div className="text-xs text-gray-500 mt-1">Auto-populated day-wise summary across all AICs in this campaign</div>
+                  <div className="font-semibold text-sm text-gray-900 group-hover:text-blue-700">{ucmoLabel("📊 Form 2B Aggregation & Review")}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ucmoLabel("Auto-populated day-wise summary across all AICs in this campaign")}</div>
                 </button>
               </div>
             </div>
@@ -324,18 +331,14 @@ const CampaignListPage = () => {
                 }}
                 disabled={selectedCampaign.status === "Completed"}
                 className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-md text-sm font-medium transition disabled:opacity-50"
-              >
-                ✏️ Edit Campaign Details
-              </button>
+              >{ucmoLabel("✏️ Edit Campaign Details")}</button>
 
               <button
                 type="button"
                 onClick={() => handleDeleteClick(selectedCampaign)}
                 disabled={selectedCampaign.status === "Active" || selectedCampaign.status === "Completed"}
                 className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-md text-sm font-semibold transition disabled:opacity-50"
-              >
-                🗑️ Delete Campaign
-              </button>
+              >{ucmoLabel("🗑️ Delete Campaign")}</button>
             </div>
           </div>
         </Modal>
@@ -346,60 +349,58 @@ const CampaignListPage = () => {
         <Modal isOpen={isViewModalOpen} onClose={() => setIsViewModalOpen(false)} title={`View Campaign: ${selectedCampaign.campaignName}`}>
           <div className="space-y-4 text-sm">
             <div className="flex items-center justify-between rounded-lg bg-gray-50 p-4 border border-gray-200">
-              <span className="font-semibold text-gray-700">Status</span>
-              <span className={getStatusBadge(selectedCampaign.status)}>{selectedCampaign.status}</span>
+              <span className="font-semibold text-gray-700">{ucmoLabel("Status")}</span>
+              <span className={getStatusBadge(selectedCampaign.status)}>{ucmoLabel(selectedCampaign.status)}</span>
             </div>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div><dt className="text-xs font-semibold uppercase text-gray-500">Campaign Name</dt><dd className="mt-1 text-gray-900">{selectedCampaign.campaignName || "—"}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-gray-500">Name of SIA</dt><dd className="mt-1 text-gray-900">{selectedCampaign.nameOfSIA || "—"}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-gray-500">Start Date</dt><dd className="mt-1 text-gray-900">{selectedCampaign.startDate ? new Date(selectedCampaign.startDate).toLocaleDateString() : "—"}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-gray-500">End Date</dt><dd className="mt-1 text-gray-900">{selectedCampaign.endDate ? new Date(selectedCampaign.endDate).toLocaleDateString() : "—"}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-gray-500">Assigned AICs</dt><dd className="mt-1 text-gray-900">{selectedCampaign.aics?.length || 0}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("Campaign Name")}</dt><dd className="mt-1 text-gray-900">{selectedCampaign.campaignName || "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("Name of SIA")}</dt><dd className="mt-1 text-gray-900">{selectedCampaign.nameOfSIA || "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("Start Date")}</dt><dd className="mt-1 text-gray-900">{selectedCampaign.startDate ? new Date(selectedCampaign.startDate).toLocaleDateString() : "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("End Date")}</dt><dd className="mt-1 text-gray-900">{selectedCampaign.endDate ? new Date(selectedCampaign.endDate).toLocaleDateString() : "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("Assigned AICs")}</dt><dd className="mt-1 text-gray-900">{selectedCampaign.aics?.length || 0}</dd></div>
             </dl>
             <div>
-              <dt className="text-xs font-semibold uppercase text-gray-500">Description</dt>
+              <dt className="text-xs font-semibold uppercase text-gray-500">{ucmoLabel("Description")}</dt>
               <dd className="mt-1 rounded-md border border-gray-200 bg-white p-3 text-gray-700 whitespace-pre-wrap">{selectedCampaign.campaignDescription || "No description provided."}</dd>
             </div>
             <div className="flex justify-end border-t pt-4">
-              <button type="button" onClick={() => setIsViewModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">Close</button>
+              <button type="button" onClick={() => setIsViewModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">{ucmoLabel("Close")}</button>
             </div>
           </div>
         </Modal>
       )}
 
       {/* Create New Campaign Modal */}
-      <Modal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} title="Create New Campaign">
+      <Modal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} title={ucmoLabel("Create New Campaign")}>
         <form onSubmit={handleSubmitCreate(onCreateSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Campaign Name</label>
-            <input type="text" {...registerCreate("campaignName")} placeholder="e.g. November Campaign 2026" className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Campaign Name")}</label>
+            <input type="text" {...registerCreate("campaignName")} placeholder={ucmoLabel("e.g. November Campaign 2026")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
             {errorsCreate.campaignName && <p className="text-sm text-red-600 mt-1">{errorsCreate.campaignName.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Name of SIA</label>
-            <input type="text" {...registerCreate("nameOfSIA")} placeholder="e.g. NID NOV 2026" className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Name of SIA")}</label>
+            <input type="text" {...registerCreate("nameOfSIA")} placeholder={ucmoLabel("e.g. NID NOV 2026")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
             {errorsCreate.nameOfSIA && <p className="text-sm text-red-600 mt-1">{errorsCreate.nameOfSIA.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Description (Optional)</label>
-            <textarea {...registerCreate("campaignDescription")} placeholder="Additional notes or objective..." className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" rows="2"></textarea>
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Description (Optional)")}</label>
+            <textarea {...registerCreate("campaignDescription")} placeholder={ucmoLabel("Additional notes or objective...")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" rows="2"></textarea>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Start Date</label>
+              <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Start Date")}</label>
               <input type="date" {...registerCreate("startDate")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
               {errorsCreate.startDate && <p className="text-sm text-red-600 mt-1">{errorsCreate.startDate.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">End Date</label>
+              <label className="block text-sm font-medium text-gray-700">{ucmoLabel("End Date")}</label>
               <input type="date" {...registerCreate("endDate")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
               {errorsCreate.endDate && <p className="text-sm text-red-600 mt-1">{errorsCreate.endDate.message}</p>}
             </div>
           </div>
           <div className="pt-4 flex justify-end gap-3">
-            <button type="button" onClick={() => setIsCreateModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">
-              Cancel
-            </button>
+            <button type="button" onClick={() => setIsCreateModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">{ucmoLabel("Cancel")}</button>
             <button type="submit" disabled={loading} className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 disabled:opacity-50 text-sm font-medium">
               {loading ? "Creating..." : "Create Campaign"}
             </button>
@@ -411,35 +412,33 @@ const CampaignListPage = () => {
       <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title={`Edit Campaign: ${selectedCampaign?.campaignName || ""}`}>
         <form onSubmit={handleSubmitEdit(onEditSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Campaign Name</label>
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Campaign Name")}</label>
             <input type="text" {...registerEdit("campaignName")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
             {errorsEdit.campaignName && <p className="text-sm text-red-600 mt-1">{errorsEdit.campaignName.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Name of SIA</label>
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Name of SIA")}</label>
             <input type="text" {...registerEdit("nameOfSIA")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
             {errorsEdit.nameOfSIA && <p className="text-sm text-red-600 mt-1">{errorsEdit.nameOfSIA.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Description</label>
+            <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Description")}</label>
             <textarea {...registerEdit("campaignDescription")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" rows="2"></textarea>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Start Date</label>
+              <label className="block text-sm font-medium text-gray-700">{ucmoLabel("Start Date")}</label>
               <input type="date" {...registerEdit("startDate")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
               {errorsEdit.startDate && <p className="text-sm text-red-600 mt-1">{errorsEdit.startDate.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">End Date</label>
+              <label className="block text-sm font-medium text-gray-700">{ucmoLabel("End Date")}</label>
               <input type="date" {...registerEdit("endDate")} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" />
               {errorsEdit.endDate && <p className="text-sm text-red-600 mt-1">{errorsEdit.endDate.message}</p>}
             </div>
           </div>
           <div className="pt-4 flex justify-end gap-3">
-            <button type="button" onClick={() => setIsEditModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">
-              Cancel
-            </button>
+            <button type="button" onClick={() => setIsEditModalOpen(false)} className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50 text-sm">{ucmoLabel("Cancel")}</button>
             <button type="submit" disabled={loading} className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700 disabled:opacity-50 text-sm font-medium">
               {loading ? "Saving..." : "Save Changes"}
             </button>

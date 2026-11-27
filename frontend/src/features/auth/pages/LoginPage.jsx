@@ -40,7 +40,7 @@ const LoginPage = () => {
         <div className="bg-slate-900 px-6 py-8 text-white sm:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">Polio Campaign Monitoring</p>
           <h1 className="mt-3 text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="mt-2 text-sm text-slate-300">Sign in to your UCI or AIC account.</p>
+          <p className="mt-2 text-sm text-slate-300">Sign in to your UCMO or AIC account.</p>
         </div>
         <div className="p-6 sm:p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -55,7 +55,7 @@ const LoginPage = () => {
                 {...register("role")}
                 className="mr-2"
               />
-              <span className="text-sm font-medium text-gray-700">Login as UCI</span>
+              <span className="text-sm font-medium text-gray-700">Login as UCMO</span>
             </label>
             <label className="flex cursor-pointer items-center rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50">
               <input
@@ -118,7 +118,7 @@ const LoginPage = () => {
         <div className="mt-4 mb-6 text-center text-sm text-gray-600">
           Don't have an account?{" "}
           <Link to="/register" className="text-blue-600 hover:text-blue-500">
-            Register as UCI
+            Register as UCMO
           </Link>
         </div>
         </div>
@@ -126,7 +126,7 @@ const LoginPage = () => {
       {/* Temporary testing shortcuts */}
       <aside className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">
         <h2 className="font-semibold text-slate-800">Testing shortcuts</h2>
-        <p className="mt-2 break-words">UCI: 3740637899183</p>
+        <p className="mt-2 break-words">UCMO: 3740637899183</p>
         <p className="mt-1 break-words">AIC: 0987656543422, 5678456434567</p>
         <Link to="/team/login" className="mt-4 inline-flex rounded-md border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Field teams Login</Link>
       </aside>

@@ -17,7 +17,7 @@ export const TabVaccinated = () => {
         </button>
       </div>
       <div className="overflow-x-auto">
-        <table className="min-w-full text-sm border">
+        <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
           <thead className="bg-blue-50">
             <tr>
               <th className="p-2 border">{t("sr")}</th>
@@ -41,7 +41,7 @@ export const TabVaccinated = () => {
             ))}
             {fields.length === 0 && <tr><td colSpan="6" className="p-4 text-gray-500">{t("noChildrenVaccinated")}</td></tr>}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );
@@ -73,7 +73,7 @@ export const TabMedical = () => {
             + {t("addUnvaccinated")} ({unvaccFields.length}/5)
           </button>
         </div>
-        <table className="min-w-full text-sm border">
+        <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
           <thead className="bg-red-50">
             <tr>
               <th className="p-2 border">{t("childName")}</th>
@@ -96,7 +96,7 @@ export const TabMedical = () => {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {/* SECTION 8 */}
@@ -107,7 +107,7 @@ export const TabMedical = () => {
             + {t("addCase")} ({wpFields.length}/5)
           </button>
         </div>
-        <table className="min-w-full text-sm border">
+        <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
           <thead className="bg-purple-50">
             <tr>
               <th className="p-2 border">{t("childName")}</th>
@@ -132,7 +132,7 @@ export const TabMedical = () => {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

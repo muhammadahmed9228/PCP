@@ -7,8 +7,8 @@ export const loginSchema = z.object({
 });
 
 export const registerUciSchema = z.object({
-  uciNo: z.string().min(1, "UCI Number is required"),
-  uciName: z.string().min(1, "UCI Name is required"),
+  uciNo: z.string().min(1, "UCMO Number is required"),
+  uciName: z.string().min(1, "UCMO Name is required"),
   username: z.string().min(13, "CNIC must be at least 13 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   phoneNumber: z.string().min(10, "Valid phone number is required"),

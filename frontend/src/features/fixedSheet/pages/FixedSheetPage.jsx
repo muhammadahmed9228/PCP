@@ -123,7 +123,7 @@ const FixedSheetPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-2xl font-bold text-gray-800">{t("fixedTeamSheet")}</h2>
           <ExportExcelButton collectionName="fixedsheet" data={sheetData} disabled={!sheetData} />
         </div>
@@ -168,7 +168,7 @@ const FixedSheetPage = () => {
           {t(isFieldTeam ? "fieldDayWaitingHint" : "selectFixedTeamDayHint")}
         </div>
       ) : (
-        <div className="bg-white shadow rounded-lg flex flex-col">
+        <div className="min-w-0 overflow-hidden bg-white shadow rounded-lg flex flex-col">
           <div className={`px-6 py-3 border-b flex justify-between items-center ${isFinalized ? "bg-red-50" : "bg-blue-50"}`}>
             <span className="font-semibold text-gray-800">{t("status")}: {sheetData?.status || t("noDraft")}</span>
             {isFinalized && <span className="text-red-700 font-bold">{t("locked")}</span>}
@@ -176,19 +176,19 @@ const FixedSheetPage = () => {
 
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(handleSaveDraft)} className="flex flex-col">
-              <div className="p-6 pb-0">
+              <div className="min-w-0 p-3 pb-0 sm:p-6 sm:pb-0">
                 <FixedSheetSummary />
               </div>
 
-              <div className="flex border-b bg-gray-50 mt-4 overflow-x-auto">
+              <div className="flex min-w-0 border-b bg-gray-50 mt-4 overflow-x-auto">
                 <button type="button" onClick={() => setActiveTab(0)} className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${activeTab === 0 ? 'border-b-2 border-blue-600 text-blue-700 bg-white' : 'text-gray-500'}`}>{t("snapshotTab")}</button>
                 <button type="button" onClick={() => setActiveTab(1)} className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${activeTab === 1 ? 'border-b-2 border-blue-600 text-blue-700 bg-white' : 'text-gray-500'}`}>{t("vaccinationsTab")}</button>
                 <button type="button" onClick={() => setActiveTab(2)} className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${activeTab === 2 ? 'border-b-2 border-blue-600 text-blue-700 bg-white' : 'text-gray-500'}`}>{t("medicalCasesTab")}</button>
                 <button type="button" onClick={() => setActiveTab(3)} className={`whitespace-nowrap px-6 py-3 text-sm font-bold ${activeTab === 3 ? 'border-b-2 border-blue-600 text-blue-700 bg-white' : 'text-gray-500'}`}>{t("logisticsTab")}</button>
               </div>
 
-              <div className="p-6">
-                <fieldset disabled={isFinalized || dayControl.readOnly || !sheetReady || loading}>
+              <div className="min-w-0 p-3 sm:p-6">
+                <fieldset className="min-w-0" disabled={isFinalized || dayControl.readOnly || !sheetReady || loading}>
                   {activeTab === 0 && <><FixedSheetSnapshot snapshot={sheetData?.snapshot} day={operationalDay} /><AssignedGeographyImage kind="point" day={operationalDay} assignmentId={isFieldTeam ? operationalPointId : undefined} assignmentImage={isFieldTeam ? selectedAssignment?.image : undefined} /></>}
                   {activeTab === 1 && <TabVaccinated />}
                   {activeTab === 2 && <TabMedical />}
@@ -196,7 +196,7 @@ const FixedSheetPage = () => {
                 </fieldset>
               </div>
 
-              <div className="p-6 bg-gray-50 border-t flex justify-end gap-4">
+              <div className="flex flex-col-reverse gap-3 border-t bg-gray-50 p-3 sm:flex-row sm:justify-end sm:p-6">
                 {isAic && isFinalized && <button type="button" onClick={handleReopen} disabled={loading} className="px-6 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 disabled:opacity-50">Reopen for correction</button>}
                 <button type="submit" disabled={isFinalized || dayControl.readOnly || !sheetReady || loading || !operationalPointId} className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50">
                   {loading ? t("saving") : t("saveDraft")}

@@ -15,8 +15,7 @@ export const TabAmpPopulations = ({ renderReview, readOnly = false }) => {
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection3")}</h3>
-      {renderReview?.(3)}
+      {renderReview ? renderReview(3, t("ampSection3")) : <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection3")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -26,8 +25,7 @@ export const TabAmpPopulations = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection4")}</h3>
-      {renderReview?.(4)}
+      {renderReview ? renderReview(4, t("ampSection4")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection4")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="text-sm text-gray-700">{t("ampTotalHouseholds")}</label><input type="number" {...register("currentCampaignTotalHH")} className="w-full px-3 py-2 border rounded-md" /></div>
@@ -44,8 +42,7 @@ export const TabAmpPopulations = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection5")}</h3>
-      {renderReview?.(5)}
+      {renderReview ? renderReview(5, t("ampSection5")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection5")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div><label className="text-sm text-gray-700">{t("ampTotalMobile")}</label><input type="number" {...register("totalMobileTeams")} className="w-full px-3 py-2 border rounded-md" /></div>
@@ -65,8 +62,7 @@ export const TabAmpLogistics = ({ renderReview, readOnly = false }) => {
   
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection6")}</h3>
-      {renderReview?.(6)}
+      {renderReview ? renderReview(6, t("ampSection6")) : <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection6")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampRequired")}</label><input type="number" {...register("vaccineCarrierRequired")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -74,8 +70,7 @@ export const TabAmpLogistics = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection7")}</h3>
-      {renderReview?.(7)}
+      {renderReview ? renderReview(7, t("ampSection7")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection7")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampRedCapsules")}</label><input type="number" {...register("vitaminARed")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -83,8 +78,7 @@ export const TabAmpLogistics = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection8")}</h3>
-      {renderReview?.(8)}
+      {renderReview ? renderReview(8, t("ampSection8")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection8")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampTotalDoses")}</label><input type="number" {...register("totalVaccineDoses")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -97,8 +91,7 @@ export const TabAmpLogistics = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection9")}</h3>
-      {renderReview?.(9)}
+      {renderReview ? renderReview(9, t("ampSection9")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection9")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampTeamsGovt")}</label><input type="number" {...register("mobileGovtPerson")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -116,8 +109,7 @@ export const TabAmpLogistics = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection10")}</h3>
-      {renderReview?.(10)}
+      {renderReview ? renderReview(10, t("ampSection10")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection10")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampVaccineVial")}</label><input type="number" {...register("vaccineVial")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -135,8 +127,7 @@ export const TabAmpSocial = ({ renderReview, readOnly = false }) => {
   
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection11")}</h3>
-      {renderReview?.(11)}
+      {renderReview ? renderReview(11, t("ampSection11")) : <h3 className="text-lg font-semibold border-b pb-2">{t("ampSection11")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampRefusalChildren")}</label><input type="number" {...register("totalRefusalChildren")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -147,8 +138,7 @@ export const TabAmpSocial = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection12")}</h3>
-      {renderReview?.(12)}
+      {renderReview ? renderReview(12, t("ampSection12")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection12")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampUnvaccinatedLast")}</label><input type="number" {...register("unvaccinatedLastCampaign")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>
@@ -156,8 +146,7 @@ export const TabAmpSocial = ({ renderReview, readOnly = false }) => {
       </div>
       </fieldset>
 
-      <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection13")}</h3>
-      {renderReview?.(13)}
+      {renderReview ? renderReview(13, t("ampSection13")) : <h3 className="text-lg font-semibold border-b pb-2 mt-6">{t("ampSection13")}</h3>}
       <fieldset disabled={readOnly} className="min-w-0">
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm text-gray-700">{t("ampUnderDose")}</label><input type="number" {...register("totalUnderDoseChildren")} className="mt-1 w-full px-3 py-2 border rounded-md" /></div>

@@ -18,7 +18,7 @@ const SectionMedicalCases = () => {
             + {t("addRiRecord")} ({riFields.length}/5)
           </button>
         </div>
-        <table className="min-w-full text-sm border">
+        <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
           <thead className="bg-indigo-50">
             <tr>
               <th className="p-2 border">{t("houseNo")}</th>
@@ -43,7 +43,7 @@ const SectionMedicalCases = () => {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {/* SECTION 13 */}
@@ -54,7 +54,7 @@ const SectionMedicalCases = () => {
             + {t("addCase")} ({wpFields.length}/2)
           </button>
         </div>
-        <table className="min-w-full text-sm border">
+        <div className="max-w-full overflow-x-auto"><table className="min-w-[640px] w-full text-sm border">
           <thead className="bg-purple-50">
             <tr>
               <th className="p-2 border">{t("houseNo")}</th>
@@ -79,7 +79,7 @@ const SectionMedicalCases = () => {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

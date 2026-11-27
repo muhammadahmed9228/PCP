@@ -96,7 +96,7 @@ const TallySheetPage = () => {
                     <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("mobileTeamTallySheet")}</h2>
                     <p className="mt-1 max-w-2xl text-sm leading-5 text-slate-500">Capture household coverage and supporting observations for the selected campaign day.</p>
                 </div>
-                <ExportExcelButton collectionName="tallysheet" data={sheetData} disabled={!sheetData} />
+                <ExportExcelButton collectionName="tallysheet" campaignId={operationalCampaignId} campaignDay={operationalDay} teamId={isFieldTeam ? undefined : selectedTeamId} disabled={!operationalCampaignId || !operationalDay || (!isFieldTeam && !selectedTeamId)} notFoundMessage={t('tallyExportNotFound', {day:operationalDay})} />
             </div>
 
             {/* Smart Target Selection Header */}
@@ -153,8 +153,8 @@ const TallySheetPage = () => {
                                 <button type="button" onClick={() => setActiveTab(2)} className={`min-h-12 flex-1 whitespace-nowrap px-3 py-3 text-left text-sm font-bold transition sm:px-5 ${activeTab === 2 ? 'border-b-2 border-blue-600 text-blue-700' : 'text-slate-500 hover:text-slate-800'}`}>{t("page2Unvaccinated")}</button>
                             </div>
 
-                            <div className="p-3 sm:p-6">
-                                <fieldset disabled={isFinalized || dayControl.readOnly || !sheetReady || loading}>
+                            <div className="min-w-0 p-3 sm:p-6">
+                                <fieldset className="min-w-0" disabled={isFinalized || dayControl.readOnly || !sheetReady || loading}>
                                     {activeTab === 1 && (
                                         <div className="space-y-6">
                                             <TallySheetSnapshot snapshot={sheetData?.snapshot} day={operationalDay} />

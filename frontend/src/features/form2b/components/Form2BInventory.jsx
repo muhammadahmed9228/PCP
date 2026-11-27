@@ -1,39 +1,41 @@
-import React from "react";
+import { useTranslation } from "react-i18next";
 
 const Form2BInventory = ({ data }) => {
+  const { t } = useTranslation();
+  const reportLabels = t("f2bReport", { returnObjects: true });
+  const reportLabel = (label) => reportLabels[label] || label.replaceAll("&lt;", "<");
   const inv = data?.dailyInventorySummary;
   if (!inv) return null;
 
   const { byTeamType = {}, grandTotalVaccines = {}, grandTotalMarkers = {} } = inv;
 
   const teamRows = [
-    { label: "1.1 Mobile Teams (All AICs)", key: "mobile" },
-    { label: "1.2 Fixed Teams (All AICs)", key: "fixed" },
-    { label: "1.3 Transit Teams (All AICs)", key: "transit" }
+    { label: t("f2bMobileAll"), key: "mobile" },
+    { label: t("f2bFixedAll"), key: "fixed" },
+    { label: t("f2bTransitAll"), key: "transit" }
   ];
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-bold text-gray-800">
-        Section 8: Daily Inventory Summary (UC Level)
-      </h3>
+      <h3 className="text-xl font-bold text-gray-800">{reportLabel("Section 8: Daily Inventory Summary (UC Level)")}</h3>
 
       {/* 1. Breakdown Table by Team Type */}
-      <div className="border rounded shadow-sm overflow-x-auto">
-        <table className="min-w-full text-sm text-center border-collapse">
+      <p className="flex items-center gap-1 text-xs text-slate-500 md:hidden">{t("f2bSwipeTable")}</p>
+      <div className="w-full overflow-x-auto rounded-lg border border-slate-200 shadow-sm" tabIndex={0} role="region" aria-label={t("f2bTableInventory")}>
+        <table className="min-w-[700px] w-full text-sm text-center border-collapse">
           <thead className="bg-gray-100 text-gray-800">
             <tr>
-              <th className="border p-3 text-left" rowSpan="2">Team Category</th>
-              <th className="border p-2 bg-yellow-50" colSpan="3">Vaccines (Doses)</th>
-              <th className="border p-2 bg-blue-50" colSpan="3">Finger Markers</th>
+              <th className="border p-3 text-left" rowSpan="2">{reportLabel("Team Category")}</th>
+              <th className="border p-2 bg-yellow-50" colSpan="3">{reportLabel("Vaccines (Doses)")}</th>
+              <th className="border p-2 bg-blue-50" colSpan="3">{reportLabel("Finger Markers")}</th>
             </tr>
             <tr>
-              <th className="border p-2 bg-yellow-50/60">Received</th>
-              <th className="border p-2 bg-yellow-50/60">Used</th>
-              <th className="border p-2 bg-yellow-50/60">Returned</th>
-              <th className="border p-2 bg-blue-50/60">Received</th>
-              <th className="border p-2 bg-blue-50/60">Used</th>
-              <th className="border p-2 bg-blue-50/60">Returned</th>
+              <th className="border p-2 bg-yellow-50/60">{reportLabel("Received")}</th>
+              <th className="border p-2 bg-yellow-50/60">{reportLabel("Used")}</th>
+              <th className="border p-2 bg-yellow-50/60">{reportLabel("Returned")}</th>
+              <th className="border p-2 bg-blue-50/60">{reportLabel("Received")}</th>
+              <th className="border p-2 bg-blue-50/60">{reportLabel("Used")}</th>
+              <th className="border p-2 bg-blue-50/60">{reportLabel("Returned")}</th>
             </tr>
           </thead>
           <tbody>
@@ -54,7 +56,7 @@ const Form2BInventory = ({ data }) => {
           </tbody>
           <tfoot className="bg-gray-800 text-white font-bold text-base">
             <tr>
-              <td className="border p-3 text-left">DAILY GRAND TOTAL (ALL AICs)</td>
+              <td className="border p-3 text-left">{reportLabel("DAILY GRAND TOTAL (ALL AICs)")}</td>
               <td className="border p-2 text-yellow-300">{grandTotalVaccines.received || 0}</td>
               <td className="border p-2 text-yellow-300">{grandTotalVaccines.used || 0}</td>
               <td className="border p-2 text-yellow-300">{grandTotalVaccines.returned || 0}</td>
@@ -68,41 +70,37 @@ const Form2BInventory = ({ data }) => {
 
       {/* 2 & 3. Highlighted Grand Total Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 shadow-sm">
-          <h4 className="font-bold text-yellow-900 mb-3 border-b border-yellow-200 pb-2">
-            2. Daily Grand Total: Vaccines
-          </h4>
-          <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="bg-teal-50/50 border border-teal-200 rounded-xl p-4 shadow-sm">
+          <h4 className="font-bold text-yellow-900 mb-3 border-b border-yellow-200 pb-2">{reportLabel("2. Daily Grand Total: Vaccines")}</h4>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Received</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Received")}</span>
               <span className="text-2xl font-black text-gray-800">{grandTotalVaccines.received || 0}</span>
             </div>
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Used</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Used")}</span>
               <span className="text-2xl font-black text-green-700">{grandTotalVaccines.used || 0}</span>
             </div>
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Returned</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Returned")}</span>
               <span className="text-2xl font-black text-blue-700">{grandTotalVaccines.returned || 0}</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-sm">
-          <h4 className="font-bold text-blue-900 mb-3 border-b border-blue-200 pb-2">
-            3. Daily Grand Total: Finger Markers
-          </h4>
-          <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="bg-teal-50/50 border border-teal-200 rounded-xl p-4 shadow-sm">
+          <h4 className="font-bold text-blue-900 mb-3 border-b border-blue-200 pb-2">{reportLabel("3. Daily Grand Total: Finger Markers")}</h4>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Received</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Received")}</span>
               <span className="text-2xl font-black text-gray-800">{grandTotalMarkers.received || 0}</span>
             </div>
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Used</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Used")}</span>
               <span className="text-2xl font-black text-green-700">{grandTotalMarkers.used || 0}</span>
             </div>
             <div className="bg-white p-3 rounded border">
-              <span className="text-xs text-gray-500 block">Returned</span>
+              <span className="text-xs text-gray-500 block">{reportLabel("Returned")}</span>
               <span className="text-2xl font-black text-blue-700">{grandTotalMarkers.returned || 0}</span>
             </div>
           </div>
