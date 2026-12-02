@@ -41,7 +41,7 @@ const OmpSnapshot = ({ data }) => {
             <div className="bg-white p-3 rounded border border-blue-100">
               <span className="text-xs uppercase font-bold text-gray-500 block mb-1">{t("teamLeader")}</span>
               <p className="font-semibold text-gray-900">{leader.name || t("notAvailableShort")}</p>
-              <p className="text-xs text-gray-600">{t("role")}: {leader.position || t("notAvailableShort")}</p>
+              <p className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">{t("role")}: {leader.position || t("notAvailableShort")}</p>
               <p className="text-xs text-gray-600">{t("cnic")}: {leader.cnic || t("notAvailableShort")}</p>
               {leader.states?.length > 0 && (
                 <div className="flex gap-1 mt-1">
@@ -55,7 +55,7 @@ const OmpSnapshot = ({ data }) => {
             <div className="bg-white p-3 rounded border border-blue-100">
               <span className="text-xs uppercase font-bold text-gray-500 block mb-1">{t("teamMember")}</span>
               <p className="font-semibold text-gray-900">{member.name || t("notAvailableShort")}</p>
-              <p className="text-xs text-gray-600">{t("role")}: {member.position || t("notAvailableShort")}</p>
+              <p className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">{t("role")}: {member.position || t("notAvailableShort")}</p>
               <p className="text-xs text-gray-600">{t("cnic")}: {member.cnic || t("notAvailableShort")}</p>
               {member.states?.length > 0 && (
                 <div className="flex gap-1 mt-1">

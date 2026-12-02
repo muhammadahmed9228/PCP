@@ -126,7 +126,7 @@ const UcmpPage = () => {
                   <button
                     type="submit"
                     disabled={isFinalized || loading || !isPlanningPhase}
-                    className="min-h-11 rounded border border-blue-600 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50 md:bg-blue-600 md:px-6 md:text-sm md:text-white md:hover:bg-blue-700"
+                    className="min-h-11 rounded border border-blue-500 px-3 py-2 text-xs font-semibold text-white-700 hover:bg-blue-550 disabled:opacity-50 md:bg-blue-600 md:px-6 md:text-sm md:text-white md:hover:bg-blue-700"
                   >
                     {loading ? t("saving") : t("saveDraft")}
                   </button>

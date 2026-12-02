@@ -214,7 +214,7 @@ export const TabPopulationsTeams = () => {
 
       </section>
       <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 [&_input]:min-h-11 [&_select]:min-h-11 [&_label]:text-xs [&_label]:font-medium [&_label]:text-slate-600 md:[&_label]:text-sm">
-      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 7: Teams")}</h3>
+      <h3 className="text-lg font-semibold border-b pb-2">{label("Section 7: Teams & Vaccines Carriers")}</h3>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         <div>
           <label className="text-sm text-gray-700">{label("Total Mobile")}</label>

@@ -17,6 +17,16 @@ const AmpPage = () => {
   const activeAreaId = context.areaId || "";
   const [activeTab, setActiveTab] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [jumpSection, setJumpSection] = useState(null);
+
+  useEffect(() => {
+    if (jumpSection == null) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`amp-section-${jumpSection}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setJumpSection(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, jumpSection]);
 
   const methods = useForm({
     defaultValues: ampData || {}
@@ -69,6 +79,17 @@ const AmpPage = () => {
     { label: t("ampLogisticsTab"), component: <TabAmpLogistics /> },
     { label: t("ampSocialTab"), component: <TabAmpSocial /> }
   ];
+  const reviews = ampData?.sectionReviews || [];
+  const lastSubmission = reviews.at(-1)?.submittedAt;
+  const latestReviews = Array.from({ length: 13 }, (_, index) => index + 1)
+    .map(section => [...reviews].reverse().find(item => item.section === section && item.submittedAt === lastSubmission))
+    .filter(Boolean);
+  const corrections = latestReviews.filter(review => review.decision === "needsCorrection");
+  const correctCount = latestReviews.filter(review => review.decision === "correct").length;
+  const goToSection = (section) => {
+    setActiveTab(section <= 2 ? 0 : section <= 5 ? 1 : section <= 10 ? 2 : 3);
+    setJumpSection(section);
+  };
 
   return (
     <div className="min-w-0 space-y-5 sm:space-y-6">
@@ -108,21 +129,60 @@ const AmpPage = () => {
               <p className="mt-1">{t("ampReopenCount")}: {ampData.reopenCount || 0}</p>
             </div>
           )}
-          {ampData?.status === "Reopened" && ampData.sectionReviews?.length > 0 && <div className="border-b bg-amber-50 px-6 py-4 text-sm">
-            <h4 className="font-semibold">{t("ampSectionReviews")}</h4>
-            {Array.from({ length: 13 }, (_, index) => index + 1).map(section => {
-              const lastSubmission = ampData.sectionReviews.at(-1)?.submittedAt;
-              const review = [...ampData.sectionReviews].reverse().find(item => item.section === section && item.submittedAt === lastSubmission);
-              return review && <p key={section} className="mt-2 whitespace-pre-wrap"><strong>{t("ampSectionReviewLabel", { section })}:</strong> {t(review.decision === "correct" ? "ampSectionCorrect" : "ampSectionCorrection")}{review.comment && ` — ${review.comment}`}</p>;
-            })}
-          </div>}
+          {ampData?.status === "Reopened" && latestReviews.length > 0 && <details className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm sm:px-6">
+            <summary className="cursor-pointer font-semibold text-amber-950">{t("ampFeedbackSummary", { corrections: corrections.length, correct: correctCount })}</summary>
+            <div className="mt-3 space-y-2">{latestReviews.map(review => <div key={review.section} className="rounded-lg bg-white p-3">
+              <button type="button" onClick={() => goToSection(review.section)} className={`min-h-[44px] rounded-full px-3 py-2 font-semibold ${review.decision === "correct" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+                {t("ampSectionReviewLabel", { section: review.section })}: {t(review.decision === "correct" ? "ampSectionCorrect" : "ampSectionCorrection")}
+              </button>
+              {review.comment && <p className="mt-2 whitespace-pre-wrap break-words">{review.comment}</p>}
+            </div>)}</div>
+          </details>}
 
           {ampData?.status === "Approved" && (
             <p className="border-b border-green-200 bg-green-50 px-6 py-3 text-sm font-semibold text-green-900" role="status">{t("ampApprovedNotice")}</p>
           )}
 
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(handleSaveDraft)} className="flex flex-col flex-1">
+              
+              <nav className="border-b bg-slate-50 p-4" aria-label={t("ampStepsLabel")}>
+                <div className="mb-2 flex justify-between gap-2 text-sm font-semibold text-slate-800"><span>{t("ampStepProgress", { current: activeTab + 1, total: tabs.length, name: tabs[activeTab].label })}</span><span>{(activeTab + 1) * 25}%</span></div>
+                <div className="h-2 overflow-hidden rounded-full bg-emerald-100" role="progressbar" aria-label={t("ampStepsLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={(activeTab + 1) * 25}><div className="h-full bg-emerald-600 transition-all" style={{ width: `${(activeTab + 1) * 25}%` }} /></div>
+                <div className="mt-4 hidden grid-cols-4 gap-2 md:grid">{tabs.map((tab, idx) => <button key={tab.label} type="button" onClick={() => setActiveTab(idx)} aria-current={activeTab === idx ? "step" : undefined} className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold ${activeTab === idx ? "bg-emerald-700 text-white shadow" : "border bg-white text-slate-700 hover:bg-emerald-50"}`}>{idx + 1}. {tab.label}</button>)}</div>
+              </nav>
+
+              <div className="min-w-0 p-3 sm:p-6">
+                <fieldset disabled={isFinalized}>
+                  {tabs[activeTab].component}
+                </fieldset>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t bg-white p-3 sm:px-6">
+                <button type="button" disabled={activeTab === 0} onClick={() => setActiveTab(tab => tab - 1)} className="min-h-[44px] rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50">{t("ampPreviousStep")}</button>
+                <button type="button" disabled={activeTab === tabs.length - 1} onClick={() => setActiveTab(tab => tab + 1)} className="min-h-[44px] rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{t("ampNextStep")}</button>
+              </div>
+              <div className="sticky bottom-0 z-40 flex gap-2 border-t bg-white p-3 shadow-lg md:static md:justify-end md:gap-4 md:p-6 md:shadow-none">
+                <button
+                  type="submit"
+                  disabled={isFinalized || loading || submitting}
+                    className="min-h-[44px] flex-1 rounded bg-green-600 px-3 py-2 text-white hover:bg-green-700 disabled:opacity-50 md:flex-none md:px-6"
+                >
+                  {loading ? t("saving") : t("saveDraft")}
+                </button>
+                <button
+                  type="button"
+                  onClick={methods.handleSubmit(handleFinalize)}
+                  disabled={isFinalized || submitting || !ampData?._id}
+                    className="min-h-[44px] flex-1 rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50 md:flex-none md:px-6"
+                >
+                  {t("finalizeLock")}
+                </button>
+              </div>
+            </form>
+          </FormProvider>
           {!!ampData?.reviewHistory?.length && (
-            <details className="border-b px-6 py-3 text-sm text-gray-700">
+            <details className="border-t px-6 py-3 text-sm text-gray-700">
               <summary className="cursor-pointer font-semibold">{t("ampReviewHistory")} ({ampData.reviewHistory.length})</summary>
               <ol className="mt-3 space-y-2">
                 {ampData.reviewHistory.map((event, index) => <li key={event._id || index} className="rounded border bg-gray-50 p-3">
@@ -132,50 +192,6 @@ const AmpPage = () => {
               </ol>
             </details>
           )}
-
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(handleSaveDraft)} className="flex flex-col flex-1">
-              
-              <div className="flex min-w-0 overflow-x-auto border-b bg-gray-50">
-                {tabs.map((tab, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setActiveTab(idx)}
-                    className={`shrink-0 whitespace-nowrap px-4 py-3 text-sm font-medium sm:px-6 ${
-                      activeTab === idx ? "border-b-2 border-green-600 text-green-700 bg-white" : "text-gray-500 hover:text-gray-700"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="min-w-0 p-3 sm:p-6">
-                <fieldset disabled={isFinalized}>
-                  {tabs[activeTab].component}
-                </fieldset>
-              </div>
-
-              <div className="flex flex-col justify-end gap-2 border-t bg-gray-50 p-3 sm:flex-row sm:gap-4 sm:p-6">
-                <button
-                  type="submit"
-                  disabled={isFinalized || loading || submitting}
-                    className="w-full rounded bg-green-600 px-6 py-2 text-white hover:bg-green-700 disabled:opacity-50 sm:w-auto"
-                >
-                  {loading ? t("saving") : t("saveDraft")}
-                </button>
-                <button
-                  type="button"
-                  onClick={methods.handleSubmit(handleFinalize)}
-                  disabled={isFinalized || submitting || !ampData?._id}
-                    className="w-full rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
-                >
-                  {t("finalizeLock")}
-                </button>
-              </div>
-            </form>
-          </FormProvider>
         </div>
       )}
     </div>

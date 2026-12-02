@@ -9,7 +9,7 @@ const AmpSnapshot = ({ data, renderReview }) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Section 1: Campaign & SIA */}
         <div className="bg-gray-50 p-4 border rounded shadow-sm">
-          {renderReview ? renderReview(1, t("ampSnapshotSection1")) : <h4 className="font-semibold text-gray-800 border-b pb-2 mb-3">
+          {renderReview ? renderReview(1, t("ampSnapshotSection1")) : <h4 id="amp-section-1" className="font-semibold text-gray-800 border-b pb-2 mb-3">
             {t("ampSnapshotSection1")}
           </h4>}
           <ul className={renderReview ? "grid grid-cols-2 gap-3 text-sm text-gray-700 [&>li]:min-w-0 [&>li]:break-words" : "text-sm space-y-2 text-gray-700"}>
@@ -22,7 +22,7 @@ const AmpSnapshot = ({ data, renderReview }) => {
 
         {/* Section 2: Administrative Geography */}
         <div className="bg-gray-50 p-4 border rounded shadow-sm">
-          {renderReview ? renderReview(2, t("ampSnapshotSection2")) : <h4 className="font-semibold text-gray-800 border-b pb-2 mb-3">
+          {renderReview ? renderReview(2, t("ampSnapshotSection2")) : <h4 id="amp-section-2" className="font-semibold text-gray-800 border-b pb-2 mb-3">
             {t("ampSnapshotSection2")}
           </h4>}
           <ul className={renderReview ? "grid grid-cols-2 gap-3 text-sm text-gray-700 [&>li]:min-w-0 [&>li]:break-words" : "text-sm space-y-2 text-gray-700"}>
